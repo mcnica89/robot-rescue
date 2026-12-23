@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Robot rescue workshop</title>
-<meta name="claude:search" content="A times tables practice game for kids. Players tap to drive a robot, find parts on the ground, solve multiplication facts up to 10 x 10 to build them into legs, arms, heads and back gear, and mix and match them to explore a top-down tile world of snow, swamp, desert, caves and lakes, finding tiny robots and gems. No timer, wrong answers can simply be tried again, and progress saves by itself in the browser. A maths fluency, multiplication, robot building and exploration game.">
+<meta name="claude:search" content="A times tables practice game for kids. Players tap to drive a robot, find parts on the ground, solve multiplication facts up to 10 x 10 to build them into legs, arms, heads and back gear, and mix and match them to explore a top-down tile world of snow, swamp, desert, caves and lakes, finding tiny robots and gems. A second, bigger world adds simple division and vault doors, and opens with a code word. No timer, wrong answers can simply be tried again, and progress saves by itself in the browser. A maths fluency, multiplication, robot building and exploration game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Robot rescue">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png">
@@ -24,18 +24,18 @@ button.go{background:var(--yel);box-shadow:0 5px 0 #c98f00}button.go:active{box-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".3" stop-color="#ffb020"/><stop offset=".55" stop-color="#3ecf6b"/><stop offset=".8" stop-color="#2f8df5"/><stop offset="1" stop-color="#a14df0"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".3" stop-color="#ffb020"/><stop offset=".55" stop-color="#3ecf6b"/><stop offset=".8" stop-color="#2f8df5"/><stop offset="1" stop-color="#a14df0"/></linearGradient><linearGradient id="gx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b1a78"/><stop offset=".5" stop-color="#8a35d6"/><stop offset="1" stop-color="#ff6fc4"/></linearGradient><linearGradient id="ic" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9f7ff"/><stop offset=".5" stop-color="#4fc3f0"/><stop offset="1" stop-color="#7d8cf5"/></linearGradient></defs></svg>
 
 <style>
 #map{background:#7d86a0;cursor:pointer}
 #world{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}
-#ground{position:absolute;inset:0;width:100%;height:100%}
+#ground{position:absolute;inset:0}#ground svg,#dark svg{position:absolute;overflow:hidden}
 #world .it{position:absolute;width:var(--t);height:var(--t);pointer-events:none}.it svg{width:100%;height:100%;overflow:visible;display:block}
 .bob{animation:bob 1.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8%)}}
 .gone{animation:gone .45s forwards}@keyframes gone{to{transform:scale(1.6) rotate(25deg);opacity:0}}
 .shake{animation:shake .4s}@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 #world .empty{filter:brightness(0);opacity:.13}
-#dark{position:absolute;left:calc(var(--t)*10);top:var(--t);width:calc(var(--t)*5);height:calc(var(--t)*4);overflow:visible;pointer-events:none;transition:opacity .6s}
+#dark{position:absolute;inset:0;pointer-events:none;transition:opacity .6s}
 #hero{position:absolute;left:0;top:0;width:calc(var(--t)*1.35);height:calc(var(--t)*1.6);pointer-events:none;will-change:transform}#hero svg{width:100%;height:100%;overflow:visible}
 #goal{position:absolute;width:var(--t);height:var(--t);border:5px solid #fff;border-radius:22%;pointer-events:none;animation:bob .5s infinite alternate}
 #hud{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#hud button{font-size:18px;min-height:48px;padding:8px 16px}
@@ -49,8 +49,8 @@ button.go{background:var(--yel);box-shadow:0 5px 0 #c98f00}button.go:active{box-
 @media(max-width:560px){#mini{top:124px;width:104px}#hud{gap:7px}#hud button,#count{font-size:15px;padding:8px 10px;min-height:44px}}
 </style>
 <main id="map" class="screen" aria-label="World map. Tap a place to drive there, or use the arrow keys.">
-<div id="world"><svg id="ground"></svg><div id="items"></div><svg id="dark"></svg><div id="goal" hidden></div><div id="hero"></div></div>
-<div id="hud"><button id="bShop" class="go">Workshop</button><button id="bBat" aria-label="Battery. Tap to recharge."><b>Power</b><span id="cells"></span></button><div id="count"></div><span class="sp"></span><button id="bSound" aria-pressed="true">Sound on</button><button id="bCode">Save code</button></div>
+<div id="world"><div id="ground"></div><div id="items"></div><div id="dark"></div><div id="goal" hidden></div><div id="hero"></div></div>
+<div id="hud"><button id="bShop" class="go">Workshop</button><button id="bBat" aria-label="Battery. Tap to recharge."><b>Power</b><span id="cells"></span></button><div id="count"></div><span class="sp"></span><button id="bWorld" hidden></button><button id="bSound" aria-pressed="true">Sound on</button><button id="bCode">Save code</button></div>
 <canvas id="mini" aria-hidden="true"></canvas>
 <div id="say" hidden><p id="sayT" aria-live="polite"></p><button id="sayB" class="go"></button></div>
 </main>
@@ -109,7 +109,7 @@ button.go{background:var(--yel);box-shadow:0 5px 0 #c98f00}button.go:active{box-
 .part{flex:1 1 150px;max-width:210px;padding:12px;background:var(--deep);color:#fff;box-shadow:0 5px 0 #0b1f52;font-size:20px}.part svg{display:block;width:100%;height:clamp(120px,22vh,180px);overflow:visible;margin-bottom:6px}
 .dot{width:72px;height:72px;padding:0;border-radius:18px;box-shadow:inset 0 -10px 0 #0003}
 .code{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font:400 clamp(21px,4.5vw,30px)/1 "Lilita One",sans-serif;user-select:text;-webkit-user-select:text}.code span{background:var(--yel);padding:12px 14px;border-radius:10px}
-#w{font:900 24px Nunito,sans-serif;text-transform:uppercase;width:min(320px,100%);padding:12px;border:4px solid var(--ink);border-radius:14px;text-align:center;user-select:text;-webkit-user-select:text}
+#w,#cwi{font:900 24px Nunito,sans-serif;text-transform:uppercase;width:min(320px,100%);padding:12px;border:4px solid var(--ink);border-radius:14px;text-align:center;user-select:text;-webkit-user-select:text}
 .sug button{font-size:20px}.slot{outline:3px dashed #aab4cc;outline-offset:-3px;background:none!important;min-width:84px;min-height:46px}
 .link{background:none;box-shadow:none;font:700 16px Nunito,sans-serif;text-decoration:underline;min-height:44px}
 @media(orientation:landscape) and (max-height:500px){
@@ -163,7 +163,7 @@ const P=[
  [{k:'jet',n:'Jetpack',d:'Fly over water and canyons.',p:[bar,'~'+tank(20,Rd),'~'+tank(248,Rd),'~'+pth('M20 138q0-28 16-34q16 6 16 34z',Y)+pth('M248 138q0-28 16-34q16 6 16 34z',Y),'~'+noz(20)+noz(248)]},
   {k:'glow',n:'Glow pack',d:'Light up dark caves.',p:[bar,'~'+box(24,202,34,20,K)+box(242,202,34,20,K),'~'+`<rect x="24" y="120" width="34" height="84" rx="17" fill="#6bffb0"/><rect x="32" y="132" width="7" height="54" rx="3" fill="#fff"/>`,'~'+`<rect x="242" y="120" width="34" height="84" rx="17" fill="#6bffb0"/><rect x="250" y="132" width="7" height="54" rx="3" fill="#fff"/>`,'~'+box(22,108,38,14,Y)+box(240,108,38,14,Y)]},
   {k:'blower',n:'Snow blower',d:'Whoosh through deep snow.',p:[bar,'~'+box(18,150,42,64,B),'~'+box(24,112,18,40,G)+pth('M8 100h50l-14 22H22z',Y),'~'+cir(262,176,36,K)+cir(262,176,28,W),'~'+[0,60,120].map(a=>`<ellipse cx="262" cy="176" rx="7" ry="26" fill="${B}" transform="rotate(${a} 262 176)"/>`).join('')+cir(262,176,8,Rd)]}]];
-const COL=['#e5322d','#1877e0','#ff8a1f','#2aa84a','#8a4be0','#ff5d9e','#e8b008','url(#rb)'], CN=['Red','Blue','Orange','Green','Purple','Pink','Gold','Rainbow'], NAMES=['Pip','Dot','Nib','Zuzu','Tock','Bibi','Moss','Fizz'];
+const COL=['#e5322d','#1877e0','#ff8a1f','#2aa84a','#8a4be0','#ff5d9e','#e8b008','url(#rb)','url(#gx)','url(#ic)'], SW=[...COL.slice(0,7),'linear-gradient(135deg,#ff4d4d,#ffb020,#3ecf6b,#2f8df5,#a14df0)','linear-gradient(135deg,#2b1a78,#8a35d6,#ff6fc4)','linear-gradient(135deg,#c9f7ff,#4fc3f0,#7d8cf5)'], CN=['Red','Blue','Orange','Green','Purple','Pink','Gold','Rainbow','Galaxy','Ice'];
 /* free starter parts, used while a slot has no upgrade: they drive on easy ground and do nothing special */
 const STARTER=[box(110,262,80,20,G)+box(98,280,104,16,K)+[112,188].map(x=>cir(x,308,20,K)+cir(x,308,9,G)).join(''),shoulders+leftArm+box(219,202,18,42,G)+claw(228),neck+box(100,86,100,66,C,3)+`<rect x="112" y="100" width="76" height="36" rx="12" fill="${K}"/>`+eyes(114,'#9ff3ff',10)+smile(127)];
 /* eq = part index+1 per slot (0 = starter part); work={slot,id,done} shows a part being built */
@@ -191,20 +191,24 @@ let S;
 
 const START=18; // tiles of driving in the starting battery; a full battery is 60
 const fresh=()=>({col:1,got:[0,0,0,0],own:[0,0,0,0],eq:[0,0,0,0],bots:0,gems:0,bat:START,score:{},seen:{},turn:0,times:[]});
+/* a question is [a,b] for a x b, or [a,b,1] for (a x b) / a */
+const fk=f=>(f[2]?'d':'')+key(f[0],f[1]), answer=f=>f[2]?f[1]:f[0]*f[1], words=f=>f[2]?`${f[0]*f[1]} ÷ ${f[0]}`:`${f[0]} × ${f[1]}`;
+const divisors=()=>(S.dn||0)<12?[2,5,10]:S.dn<30?[2,3,4,5,10]:[2,3,4,5,6,7,8,9,10]; // division starts gently and widens with correct answers
 const practice=()=>PAIRS.map((p,i)=>[i,S.score[key(...p)]||0]).filter(p=>p[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>p[0]);
-function pick(n){
- const out=[],has=new Set(),put=p=>{const k=key(...p);if(!has.has(k)){has.add(k);out.push(p)}};
+function pick(n,nd=0){ // n questions, nd of them division
  const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
- const sc=p=>S.score[key(...p)]||0, slow=n>6?3:2;
- mix(PAIRS.filter(p=>sc(p)>=2)).sort((a,b)=>(S.seen[key(...a)]||0)-(S.seen[key(...b)]||0)).slice(0,slow).forEach(put);
- mix(PAIRS.filter(p=>sc(p)===1)).slice(0,1).forEach(put);
- const pool=PAIRS.filter(p=>sc(p)===0);
- mix(pool).sort((a,b)=>(S.seen[key(...a)]||0)-(S.seen[key(...b)]||0)).forEach(p=>{if(out.length<n)put(p)});
- mix(PAIRS).forEach(p=>{if(out.length<n)put(p)});
- const m=mix(out); const e=m.findIndex(p=>sc(p)===0); if(e>0)[m[0],m[e]]=[m[e],m[0]]; // start with a friendly one
- return m.map(p=>Math.random()<.5?p:[p[1],p[0]])}
+ const some=(n,d)=>{
+  const D=divisors(),out=[],has=new Set(),k=p=>fk([p[0],p[1],d]),put=p=>{if(!has.has(k(p))){has.add(k(p));out.push(p)}},all=d?PAIRS.filter(p=>p.some(v=>D.includes(v))):PAIRS;
+  const sc=p=>S.score[k(p)]||0,old=(a,b)=>(S.seen[k(a)]||0)-(S.seen[k(b)]||0);
+  mix(all.filter(p=>sc(p)>=2)).sort(old).slice(0,n>6?3:n>3?2:1).forEach(put);
+  if(n>3)mix(all.filter(p=>sc(p)===1)).slice(0,1).forEach(put);
+  mix(all.filter(p=>sc(p)===0)).sort(old).forEach(p=>{if(out.length<n)put(p)});
+  mix(all).forEach(p=>{if(out.length<n)put(p)});
+  return out.map(([a,b])=>{const flip=d?!D.includes(a)||D.includes(b)&&Math.random()<.5:Math.random()<.5;const q=flip?[b,a]:[a,b];if(d)q.push(1);return q})};
+ const m=mix([...(n>nd?some(n-nd,0):[]),...(nd?some(nd,1):[])]),e=m.findIndex(p=>!(S.score[fk(p)]>0));if(e>0)[m[0],m[e]]=[m[e],m[0]]; // start with a friendly one
+ return m}
 function grade(f,ms,miss){ // one long pause only nudges the score; two are needed before a fact counts as "practice"
- const k=key(...f),v=S.score[k]||0;S.seen[k]=++S.turn;
+ const k=fk(f),v=S.score[k]||0;S.seen[k]=++S.turn;if(f[2])S.dn=(S.dn||0)+1;
  if(miss)S.score[k]=Math.min(4,v+2);
  else if(ms!=null&&ms<30000){const t=[...S.times].sort((a,b)=>a-b),mid=t[t.length>>1],lim=t.length<6?5000:Math.min(9000,Math.max(3500,mid*1.7));
   S.score[k]=ms>lim?Math.min(4,v+1):Math.max(0,v-1);S.times.push(ms);if(S.times.length>40)S.times.shift()}}
@@ -258,9 +262,40 @@ function decode(ws){
  for(let c=44;k>0;c--)if(ch(c,k)<=rank){rank-=ch(c,k);s.score[key(...PAIRS[c])]=2;k--}
  s.got=[...s.own];return Object.assign(s,{col,bots,gems})}
 
-/* ---------- the world: one letter per tile ----------
- . grass  = road  h sand  n snow  m mud  ~ water  c canyon  k dark cave  o rock  i ice  j scrap  T tree  # mountain  S signpost */
-const M=[
+/* ---------- the worlds: one letter per tile ----------
+ . grass  = road  h sand  n snow  m mud  ~ water  c canyon  k dark cave  o rock  i ice  j scrap  T tree  # mountain  S signpost
+ D vault door (opened with division)  R rocket
+ bot order and gem order are part of each save; a gem's third number 1 = buried, needs radar.
+ loot = upgrade parts: name, x, y. Never put the only key to an area inside that same area.
+ signs: tile, where the robot stops to read it, two words, arrow angle, message */
+const CODEWORD='ROCKET'; // the one word that opens World 2
+const FLOOR1={'.':'#62bb58','=':'#d8d3c4',h:'#f7cb52',n:'#f1f8ff',m:'#8d5b35','~':'#2587ee',c:'#54201f',k:'#6a5f8c',j:'#c0a98a','#':'#8790aa'};
+const WORLDS={
+1:{name:'World 1',div:0,start:18,home:[12,8],
+hello:'Eight tiny robots are lost, and one is very close! Tap anywhere to drive.',
+floor:FLOOR1,edge:{h:'#e3ad34',n:'#c4dcf2',j:'#a08863',m:'#6d4224','=':'#b9b29d',k:'#453c63','~':'#f7dd92',c:'#a5462f'},
+crack:'#7d3228',ripple:'#9fd6ff',blob:['#6d4224','#b98556'],hill:['#6d7590','#9aa3bb','#8d96b0','#b3bbce'],camp:['#5a3fa8','#b9a4f2','#7a5cd0'],flowers:['#fff','#ff8fbd','#ffc81f'],
+under:(x,y,t)=>t==='o'?(x>17?'h':'.'):t==='i'?'n':t==='S'?(y===4?'h':'.'):t==='T'?(y<5&&x<9?'n':'.'):t,
+dark:[[10,1,5,4]],names:['Pip','Dot','Nib','Zuzu','Tock','Bibi','Moss','Fizz'],
+campAt:[14,9,3,3],crew:[[15,9],[16,9],[14,10],[15,10],[16,10],[14,11],[15,11],[16,11]],
+bot:[[9,7],[12,1],[22,1],[1,10],[21,12],[2,1],[15,15],[7,1]],
+gem:[[21,7,0],[7,10,1],[8,15,0],[10,1,0],[17,2,1],[20,1,0]],
+loot:[['lamp',16,6],['wheels',6,10],['springs',17,12], // open ground
+ ['drill',14,3],['grapple',10,3], // cave
+ ['boat',21,13],['blower',22,10], // scrap heap
+ ['treads',3,9],['magnet',1,7], // swamp
+ ['jet',20,2],['heat',22,2], // across the canyon
+ ['radar',7,14],['prop',8,14], // lake island
+ ['hammer',1,3],['glow',6,3]],
+signs:[[14, 9, 14, 8, "Robot", "camp", 90, "The sign says: \"Robot camp! Every tiny robot you rescue waits here.\""],
+ [11, 12, 12, 12, "Lake", "crossing", 90, "The sign says: \"Robots CAN cross this lake! You just need the right part.\""],
+ [5, 5, 5, 6, "Snow", "trail", -90, "The sign says: \"Deep snow ahead. Robots with the right part can get through!\""],
+ [11, 6, 12, 6, "Cave", "tours", -90, "The sign says: \"Dark cave! Bring a light and come on in.\""],
+ [5, 7, 5, 8, "Swamp", "path", 180, "The sign says: \"Sticky mud! Robots with the right legs can get through.\""],
+ [18, 4, 17, 4, "Canyon", "crossing", -90, "The sign says: \"Robots CAN get across this canyon! You just need the right part.\""],
+ [18, 7, 18, 8, "Rocky", "road", 0, "The sign says: \"Rocks ahead! Go through them or over them.\""],
+ [19, 10, 19, 9, "Scrap", "heap", 0, "The sign says: \"Something is hiding in this scrap. The right part will get you in!\""]],
+map:[
 '########################',
 '#nnnnnin##kkkkk##hhchhh#',
 '#nnnnnni##kkkkk##hhchhh#',
@@ -277,37 +312,64 @@ const M=[
 '#...~~~~~~~~~~~~~~~.jjj#',
 '#.T.~~~..~~~~~ooo~~.T..#',
 '#....~~..~~~~~o.o~~....#',
-'########################'];
-const MW=24,MH=17,HOME=[12,8];
-const BOT=[[9,7],[12,1],[22,1],[1,10],[21,12],[2,1],[15,15],[7,1]]; // order is part of the save code
-const GEM=[[21,7,0],[7,10,1],[8,15,0],[10,1,0],[17,2,1],[20,1,0]]; // third number 1 = buried, needs radar
-/* upgrade parts lying in the world: name, x, y. No area holds the only key to itself.
-   open ground -> cave, scrap, mud, rocks -> canyon, lake, snow -> the rest */
-const LOOT=[['lamp',16,6],['wheels',6,10],['springs',17,12], // open ground
- ['drill',14,3],['grapple',10,3], // cave
- ['boat',21,13],['blower',22,10], // scrap heap
- ['treads',3,9],['magnet',1,7], // swamp
- ['jet',20,2],['heat',22,2], // across the canyon
- ['radar',7,14],['prop',8,14], // lake island
- ['hammer',1,3],['glow',6,3]] // snow
- .map(([k,x,y])=>{const a=P.findIndex(l=>l.some(q=>q.k===k)),i=P[a].findIndex(q=>q.k===k);return{k,x,y,a,i,part:P[a][i]}});
+'########################']},
+2:{name:'World 2',div:1,start:36,home:[17,12],
+hello:'Bump! You landed on Crystal Planet and your parts flew everywhere. Find them, and find 12 lost robots!',
+floor:{'.':'#5b52b8','=':'#cfd4f2',h:'#f2a0c4',n:'#eafaff',m:'#3f8a52','~':'#16b9cf',c:'#241036',k:'#4a4478',j:'#a5a1c6','#':'#3c4180'},edge:{h:'#d9789f',n:'#b5dcec',j:'#827da8',m:'#2c653a','=':'#a5abd4',k:'#2f2a55','~':'#b7f4f0',c:'#8a3fb0'},
+crack:'#5d2c80',ripple:'#b8f6fb',blob:['#2c653a','#8fe07f'],hill:['#2c3068','#5a60a8','#5157a0','#7b82c8'],camp:['#b98a12','#ffdf7a','#e0ad28'],flowers:['#7ff5e1','#ffd1f0','#fff'],
+under:(x,y,t)=>t==='o'?(x>26?'h':'.'):t==='i'?(x>10?'=':'n'):t==='T'?(x<10&&y<8?'n':x<10?'m':x>26?'h':'.'):t==='D'?(x===18?'=':x===5?'m':x===4?'k':'h'):t==='S'||t==='R'?'.':t,
+dark:[[1,9,8,8],[1,21,4,4]],names:['Luna','Comet','Nova','Ziggy','Orbi','Beep','Gizmo','Twink','Astro','Bolt','Sprocket','Star'],
+campAt:[19,13,5,3],crew:[[20,13],[21,13],[22,13],[23,13],[20,14],[21,14],[22,14],[23,14],[20,15],[21,15],[22,15],[23,15]],
+bot:[[14,10],[15,4],[21,3],[1,15],[34,10],[30,2],[29,23],[33,23],[3,23],[6,2],[14,23],[18,24]],
+gem:[[24,15,1],[1,10,0],[33,16,0],[33,1,0],[1,24,0],[8,2,0],[17,24,0],[14,3,1],[22,22,0],[1,6,1]],
+loot:[["drill",22,10],["boat",12,14],["glow",15,16],["springs",6,16],["blower",2,10],["grapple",13,3],["magnet",31,11],["wheels",8,23],["prop",33,6],["hammer",31,5],["heat",34,3],["treads",28,21],["radar",32,22],["lamp",7,21],["jet",3,3]],
+signs:[
+ [19, 13, 19, 12, "Robot", "camp", 90, "The sign says: \"Robot camp! Every tiny robot you rescue waits here.\""],
+ [16, 7, 17, 7, "Lake", "crossing", -90, "The sign says: \"Robots CAN cross this lake! You just need the right part.\""],
+ [10, 9, 10, 8, "Snow", "trail", 180, "The sign says: \"Deep snow ahead. There is an ice fort inside!\""],
+ [10, 11, 10, 12, "Crystal", "cave", 180, "The sign says: \"Dark cave! Bring a light. There is a vault door at the back.\""],
+ [26, 9, 26, 8, "Canyon", "crossing", 0, "The sign says: \"Robots CAN get across this canyon! You just need the right part.\""],
+ [26, 11, 26, 12, "Rocky", "road", 0, "The sign says: \"Rocks ahead! Go through them or over them. Look for the vault door.\""],
+ [11, 17, 11, 18, "Slime", "swamp", 180, "The sign says: \"Sticky green slime! Robots with the right legs can get through.\""],
+ [25, 17, 25, 18, "Scrap", "heap", 0, "The sign says: \"Something is hiding in this scrap, and something else is hiding behind a moat.\""],
+ [16, 17, 17, 18, "Star", "castle", 90, "The sign says: \"Star castle! Cross the canyon, open the vault, get past the ice.\""]],
+map:[
+'####################################',
+'#nnnnnTnnn#~~~~~~~~~~~~~~~#Thchhohh#',
+'#niiinnnnn#~~~~~~~~~ooo~~~#hhchhohh#',
+'#nininnnnn#~~...~~~~o.o~~~#hhchhohh#',
+'#niiinTnnn#~~...~~~~ooo~~~#hhcccccc#',
+'#TnnnnnnTn#~~~~~~~~~~~~~~~#hhchhhhh#',
+'#nnnnnnnnn#~~~~~~~~~~~~~~~#hhchhhhh#',
+'#########n#.....S.........#h########',
+'#########....T...=.....T...h########',
+'#kkk#kkkk#S....T.=..T.....S#hooh#hh#',
+'#kkk#k#kk#.T....T=.......T.#ooho#hh#',
+'#kkk#kkkk#S......=........S#hohh#hh#',
+'#kkkDkkkk===================hohh#hh#',
+'#kkk#kkkk#...RR..=.S.......#hoohDhh#',
+'#kkk#kk#k#...RR..=.......T.#hoho#hh#',
+'#kkk#k#kk#T......=.........#oohh#hh#',
+'#kkk#kkkk#..T....=.........#hooh#hh#',
+'##########.S..T.S=...T..TS.#########',
+'#mmmmmmmmm.......=.........jjjjjjjj#',
+'#mmmmmmTmm#ccccccccccccccc#jjjjjjjj#',
+'######mmmm#cchhhhhhhhhhhcc#jjj~~~~~#',
+'#kkkk#mmmT#cchhh##D##hhhcc#jjj~~~~~#',
+'#kkkkDmmmm#cchhh#===#hhhcc#jjj~~..~#',
+'#kkkk#mmmm#cchhh#iii#hhhcc#jjj~~..~#',
+'#kkkk#mmmm#cchhh#===#hhhcc#jjj~~~~~#',
+'####################################']}};
+const LOOTS={};for(const n in WORLDS)LOOTS[n]=WORLDS[n].loot.map(([k,x,y])=>{const a=P.findIndex(l=>l.some(q=>q.k===k)),i=P[a].findIndex(q=>q.k===k);return{k,x,y,a,i,part:P[a][i]}});
+let wn,W_,M,MW,MH,HOME,BOT,GEM,LOOT,SIGNS,CAMP,CREW,NAMES,FLOOR; // the world being played
 const has1=(arr,l)=>arr[l.a]>>l.i&1;
-const CAMP=[14,9,3,3],CREW=[[15,9],[16,9],[14,10],[15,10],[16,10],[14,11],[15,11],[16,11]]; // where rescued robots wait, one spot each
 const NEED={'~':['boat','jet'],m:['treads','springs'],o:['drill','springs'],c:['grapple','prop','jet'],i:['heat','hammer'],n:['treads','blower'],k:['lamp','glow'],j:['magnet','wheels']};
+const riddle=t=>t==='m'&&wn===2?'Squelch! This green slime is sticky. What could push or hop through?':RIDDLE[t];
 const RIDDLE={'~':'Splash! This water is deep. What could float or fly across?',m:'Squelch! This mud is sticky. What could push or hop through?',o:'Big rocks! What could smash them or jump over?',c:'Whoa, a canyon! What could swing or fly across?',i:'Solid ice! What could melt it or bash it?',n:'The snow is so deep! What could push or blow through?',k:'It is too dark in here! What could light it up?',j:'A big pile of scrap! What could pull it away or roll over it?'};
-/* signposts: tile, where the robot stops to read it, two words, arrow angle, message */
-const SIGNS=[[14, 9, 14, 8, "Robot", "camp", 90, "The sign says: \"Robot camp! Every tiny robot you rescue waits here.\""],
- [11, 12, 12, 12, "Lake", "crossing", 90, "The sign says: \"Robots CAN cross this lake! You just need the right part.\""],
- [5, 5, 5, 6, "Snow", "trail", -90, "The sign says: \"Deep snow ahead. Robots with the right part can get through!\""],
- [11, 6, 12, 6, "Cave", "tours", -90, "The sign says: \"Dark cave! Bring a light and come on in.\""],
- [5, 7, 5, 8, "Swamp", "path", 180, "The sign says: \"Sticky mud! Robots with the right legs can get through.\""],
- [18, 4, 17, 4, "Canyon", "crossing", -90, "The sign says: \"Robots CAN get across this canyon! You just need the right part.\""],
- [18, 7, 18, 8, "Rocky", "road", 0, "The sign says: \"Rocks ahead! Go through them or over them.\""],
- [19, 10, 19, 9, "Scrap", "heap", 0, "The sign says: \"Something is hiding in this scrap. The right part will get you in!\""]];
-const at=(x,y)=>M[y]?.[x]||'#', id=(x,y)=>y*MW+x, wall=t=>t==='#'||t==='T'||t==='S';
+const at=(x,y)=>M[y]?.[x]||'#', id=(x,y)=>y*MW+x, wall=t=>t==='#'||t==='T'||t==='S'||t==='R';
 let gone=new Set(),hx=12,hy=8,safe=[12,8],goal=null,moving=false,T=80;
 const has=k=>P.some((sl,i)=>S.eq[i]&&sl[S.eq[i]-1].k===k);
-const ok=(x,y,h=has)=>{const t=at(x,y);return!wall(t)&&(gone.has(id(x,y))||!NEED[t]||NEED[t].some(h))};
+const ok=(x,y,h=has)=>{const t=at(x,y);return!wall(t)&&(gone.has(id(x,y))||t!=='D'&&!NEED[t]||NEED[t]?.some(h))};
 function route(sx,sy,tx,ty){ // cheapest path; blocked tiles cost a lot so the robot drives up to the first obstacle
  const D=new Float64Array(MW*MH).fill(1e9),F=new Int32Array(MW*MH).fill(-1),Q=new Set([id(sx,sy)]);D[id(sx,sy)]=0;
  while(Q.size){let u=-1;for(const q of Q)if(u<0||D[q]<D[u])u=q;Q.delete(u);if(u===id(tx,ty))break;const x=u%MW,y=(u-x)/MW;
@@ -315,55 +377,69 @@ function route(sx,sy,tx,ty){ // cheapest path; blocked tiles cost a lot so the r
  const out=[];let v=id(tx,ty);if(F[v]<0)return out;while(v!==id(sx,sy)){out.unshift([v%MW,Math.floor(v/MW)]);v=F[v]}return out}
 
 /* ---------- auto-save: kept in this browser only. Keep the key and the shape of the data the same so old saves still load ---------- */
-const SAVE='robot-rescue-workshop-save-1';
-function save(){if(!S?.on)return;try{localStorage.setItem(SAVE,JSON.stringify({S,gone:[...gone],safe}))}catch(e){}} // private browsing or full storage: just play on
-function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)),f=fresh();if(!d?.S?.on||!['got','own','eq'].every(k=>Array.isArray(d.S[k])&&d.S[k].length===4)||!Array.isArray(d.gone)||!Array.isArray(d.safe))return null;if(wall(at(...d.safe)))d.safe=[...HOME];d.S={...f,...d.S};return d}catch(e){return null}}
+const SAVE='robot-rescue-workshop-save-',LAST='robot-rescue-workshop-last'; // + world number
+function save(){if(!S?.on)return;try{localStorage.setItem(SAVE+wn,JSON.stringify({S,gone:[...gone],safe}));localStorage.setItem(LAST,wn)}catch(e){}} // private browsing or full storage: just play on
+function load(n){try{const d=JSON.parse(localStorage.getItem(SAVE+n)),f=fresh();if(!d?.S?.on||!['got','own','eq'].every(k=>Array.isArray(d.S[k])&&d.S[k].length===4)||!Array.isArray(d.gone)||!Array.isArray(d.safe))return null;if(wall(WORLDS[n].map[d.safe[1]]?.[d.safe[0]]||'#'))d.safe=[...WORLDS[n].home];d.S={...f,...d.S};return d}catch(e){return null}}
+const last=()=>{try{return localStorage.getItem(LAST)==='2'?2:1}catch(e){return 1}};
+const everyone=(n,s)=>bits(s.bots)===WORLDS[n].bot.length, allGems=(n,s)=>bits(s.gems)===WORLDS[n].gem.length;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ---------- drawing the world ---------- */
-const FLOOR={'=':'#d8d3c4',h:'#f7cb52',n:'#f1f8ff',m:'#8d5b35','~':'#2587ee',c:'#54201f',k:'#6a5f8c',j:'#c0a98a','#':'#8790aa'};
-const under=(x,y)=>{const t=at(x,y);return t==='o'?(x>17?'h':'.'):t==='i'?'n':t==='S'?(y===4?'h':'.'):t==='T'?(y<5&&x<9?'n':'.'):t};
-function ground(){
- const each=f=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)f(x,y,x*100,y*100)};
- const area=ts=>{let d='';each((x,y,a,b)=>{if(ts.includes(under(x,y)))d+=`M${a} ${b}h100v100h-100z`});return d};
- const lay=(t,edge,w=22)=>{const d=area(t);return `<path d="${d}" fill="${edge}" stroke="${edge}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="${FLOOR[t]}" stroke="${FLOOR[t]}" stroke-width="3" stroke-linejoin="round"/>`};
- let o=`<defs><pattern id="st" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="27" r="13" fill="#000" opacity=".10"/><circle cx="25" cy="24" r="13" fill="#fff" opacity=".13"/></pattern></defs><rect width="2400" height="1700" fill="#62bb58"/>`;
- o+=lay('h','#e3ad34')+lay('n','#c4dcf2')+lay('j','#a08863')+lay('m','#6d4224')+lay('=','#b9b29d',12)+lay('k','#453c63');
- o+=`<rect width="2400" height="1700" fill="url(#st)"/>`+lay('~','#f7dd92',34)+lay('c','#a5462f',26);
+const under=(x,y)=>W_.under(x,y,at(x,y));
+function useWorld(n){if(wn===n)return;wn=n;W_=WORLDS[n];M=W_.map;MW=M[0].length;MH=M.length;HOME=W_.home;BOT=W_.bot;GEM=W_.gem;LOOT=LOOTS[n];SIGNS=W_.signs;CAMP=W_.campAt;CREW=W_.crew;NAMES=W_.names;FLOOR=W_.floor;$('map').style.background=FLOOR['#'];ground()}
+/* the ground is cut into chunks of 12 x 13 tiles, so a big map stays quick to draw */
+function chunk(cx,cy,cw,ch){
+ const e=W_.edge,each=f=>{for(let y=Math.max(0,cy-1);y<Math.min(MH,cy+ch+1);y++)for(let x=Math.max(0,cx-1);x<Math.min(MW,cx+cw+1);x++)f(x,y,x*100,y*100)};
+ const area=ts=>{let d='';each((x,y,a,b)=>{if(ts===under(x,y))d+=`M${a} ${b}h100v100h-100z`});return d};
+ const lay=(t,w=22)=>{const d=area(t);return d&&`<path d="${d}" fill="${e[t]}" stroke="${e[t]}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="${FLOOR[t]}" stroke="${FLOOR[t]}" stroke-width="3" stroke-linejoin="round"/>`};
+ const pid=`st${wn}_${cx}_${cy}`,full=`x="${cx*100}" y="${cy*100}" width="${cw*100+9}" height="${ch*100+9}"`;
+ let o=`<defs><pattern id="${pid}" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="27" r="13" fill="#000" opacity=".10"/><circle cx="25" cy="24" r="13" fill="#fff" opacity=".13"/></pattern></defs><rect ${full} fill="${FLOOR['.']}"/>`;
+ o+=lay('h')+lay('n')+lay('j')+lay('m')+lay('=',12)+lay('k')+`<rect ${full} fill="url(#${pid})"/>`+lay('~',34)+lay('c',26);
+ const fl=W_.flowers,hl=W_.hill;
  each((x,y,a,b)=>{const t=at(x,y),r=(x*7+y*13)%5;
-  if(t==='~'&&r<2)o+=`<path d="M${a+20} ${b+45+r*20}q14-14 28 0t28 0" fill="none" stroke="#9fd6ff" stroke-width="7" stroke-linecap="round"/>`;
-  if(t==='c')o+=`<path d="M${a+20} ${b+30}l18 24-10 26M${a+66} ${b+20}l-8 30 14 28" fill="none" stroke="#7d3228" stroke-width="6"/>`;
-  if(t==='m'&&r<3)o+=`<ellipse cx="${a+50}" cy="${b+56}" rx="${24+r*5}" ry="13" fill="#6d4224"/><circle cx="${a+42}" cy="${b+50}" r="5" fill="#b98556"/>`;
-  if(t==='.'&&r===1)o+=[0,72,144,216,288].map(q=>`<circle cx="${a+50}" cy="${b+42}" r="6" fill="${x%2?'#fff':'#ff8fbd'}" transform="rotate(${q} ${a+50} ${b+50})"/>`).join('')+`<circle cx="${a+50}" cy="${b+50}" r="5" fill="#ffc81f"/>`;
-  if(t==='h'&&(x*5+y*3)%11===0)o+=`<rect x="${a+42}" y="${b+18}" width="18" height="64" rx="9" fill="#2c9a4b"/><path d="M${a+44} ${b+56}h-16v-20M${a+58} ${b+48}h16v-18" fill="none" stroke="#2c9a4b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
-  if(t==='#')o+=`<rect x="${a+2}" y="${b+2}" width="96" height="96" rx="12" fill="#6d7590"/><rect x="${a+2}" y="${b+2}" width="96" height="78" rx="12" fill="${r%2?'#9aa3bb':'#8d96b0'}"/>`+[[28,24],[72,24],[28,58],[72,58]].map(([p,q])=>`<circle cx="${a+p}" cy="${b+q+3}" r="13" fill="#6d7590"/><circle cx="${a+p}" cy="${b+q}" r="13" fill="#b3bbce"/>`).join('');
-  if(t==='T'){const s=y<5&&x<9;o+=`<ellipse cx="${a+54}" cy="${b+84}" rx="36" ry="12" fill="#000" opacity=".2"/><rect x="${a+41}" y="${b+62}" width="18" height="26" fill="#8a5a2b"/><circle cx="${a+50}" cy="${b+40}" r="38" fill="#1f7f3d"/><circle cx="${a+46}" cy="${b+34}" r="30" fill="${s?'#eaf4ff':'#35a24f'}"/><circle cx="${a+40}" cy="${b+26}" r="9" fill="#fff" opacity=".35"/>`}});
- {const[x,y,w,h]=CAMP.map(v=>v*100);o+=`<rect x="${x+3}" y="${y+5}" width="${w-6}" height="${h-6}" rx="24" fill="#5a3fa8"/><rect x="${x+3}" y="${y}" width="${w-6}" height="${h-8}" rx="24" fill="#b9a4f2" stroke="#7a5cd0" stroke-width="9"/>`+CREW.map(([p,q])=>`<ellipse cx="${p*100+50}" cy="${q*100+80}" rx="32" ry="11" fill="#fff" opacity=".55"/>`).join('')}
+  if(t==='~'&&r<2)o+=`<path d="M${a+20} ${b+45+r*20}q14-14 28 0t28 0" fill="none" stroke="${W_.ripple}" stroke-width="7" stroke-linecap="round"/>`;
+  if(t==='c')o+=`<path d="M${a+20} ${b+30}l18 24-10 26M${a+66} ${b+20}l-8 30 14 28" fill="none" stroke="${W_.crack}" stroke-width="6"/>`;
+  if(t==='m'&&r<3)o+=`<ellipse cx="${a+50}" cy="${b+56}" rx="${24+r*5}" ry="13" fill="${W_.blob[0]}"/><circle cx="${a+42}" cy="${b+50}" r="5" fill="${W_.blob[1]}"/>`;
+  if(t==='.'&&r===1)o+=[0,72,144,216,288].map(q=>`<circle cx="${a+50}" cy="${b+42}" r="6" fill="${fl[x%2?0:1]}" transform="rotate(${q} ${a+50} ${b+50})"/>`).join('')+`<circle cx="${a+50}" cy="${b+50}" r="5" fill="${fl[2]}"/>`;
+  if(wn===1&&t==='h'&&(x*5+y*3)%11===0)o+=`<rect x="${a+42}" y="${b+18}" width="18" height="64" rx="9" fill="#2c9a4b"/><path d="M${a+44} ${b+56}h-16v-20M${a+58} ${b+48}h16v-18" fill="none" stroke="#2c9a4b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(t==='#')o+=`<rect x="${a+2}" y="${b+2}" width="96" height="96" rx="12" fill="${hl[0]}"/><rect x="${a+2}" y="${b+2}" width="96" height="78" rx="12" fill="${hl[r%2?1:2]}"/>`+[[28,24],[72,24],[28,58],[72,58]].map(([p,q])=>`<circle cx="${a+p}" cy="${b+q+3}" r="13" fill="${hl[0]}"/><circle cx="${a+p}" cy="${b+q}" r="13" fill="${hl[3]}"/>`).join('');
+  if(t==='T'&&wn===2){const[c,l,k]=r%2?['#ff5fb0','#ffb3da','#c2387f']:['#29d3d9','#a9f7f4','#1593a5'];o+=`<ellipse cx="${a+52}" cy="${b+86}" rx="40" ry="11" fill="#000" opacity=".25"/><path d="M${a+50} ${b-8}L${a+72} ${b+22}V${b+86}H${a+30}V${b+22}Z" fill="${c}"/><path d="M${a+50} ${b-8}L${a+30} ${b+22}V${b+86}H${a+48}Z" fill="${l}"/><path d="M${a+14} ${b+40}L${a+30} ${b+54}V${b+88}H${a+4}V${b+54}Z" fill="${l}"/><path d="M${a+84} ${b+30}L${a+96} ${b+48}V${b+88}H${a+68}V${b+48}Z" fill="${k}"/>`}
+  if(t==='T'&&wn===1){const s=y<5&&x<9;o+=`<ellipse cx="${a+54}" cy="${b+84}" rx="36" ry="12" fill="#000" opacity=".2"/><rect x="${a+41}" y="${b+62}" width="18" height="26" fill="#8a5a2b"/><circle cx="${a+50}" cy="${b+40}" r="38" fill="#1f7f3d"/><circle cx="${a+46}" cy="${b+34}" r="30" fill="${s?'#eaf4ff':'#35a24f'}"/><circle cx="${a+40}" cy="${b+26}" r="9" fill="#fff" opacity=".35"/>`}});
+ {const[x,y,w,h]=CAMP.map(v=>v*100),c=W_.camp;o+=`<rect x="${x+3}" y="${y+5}" width="${w-6}" height="${h-6}" rx="24" fill="${c[0]}"/><rect x="${x+3}" y="${y}" width="${w-6}" height="${h-8}" rx="24" fill="${c[1]}" stroke="${c[2]}" stroke-width="9"/>`+CREW.map(([p,q])=>`<ellipse cx="${p*100+50}" cy="${q*100+80}" rx="32" ry="11" fill="#fff" opacity=".55"/>`).join('')}
  SIGNS.forEach(([x,y,,,a,b,deg])=>o+=`<g transform="translate(${x*100} ${y*100})"><ellipse cx="54" cy="94" rx="30" ry="8" opacity=".22"/><rect x="43" y="40" width="14" height="54" fill="#7a4a1f"/><rect x="-6" y="-22" width="112" height="92" rx="10" fill="#8a5a2b"/><rect x="-6" y="-22" width="112" height="84" rx="10" fill="#fff1c4" stroke="#8a5a2b" stroke-width="6"/><g font-family="Lilita One,sans-serif" font-size="24" text-anchor="middle" fill="#1d2340"><text x="50" y="6">${a}</text><text x="50" y="29">${b}</text></g><path d="M-20-5H2V-14L20 0 2 14V5H-20Z" fill="#e5322d" transform="translate(50 46) rotate(${deg}) scale(${deg%180?.7:1})"/></g>`);
- $('ground').setAttribute('viewBox','0 0 2400 1700');$('ground').innerHTML=o;
- $('dark').setAttribute('viewBox','1000 100 500 400');$('dark').innerHTML=`<path d="${area('k')}" fill="#120c26" stroke="#120c26" stroke-width="8" stroke-linejoin="round"/>`+BOT.slice(1,2).map(([x,y])=>`<circle cx="${x*100+40}" cy="${y*100+56}" r="7" fill="#fff"/><circle cx="${x*100+62}" cy="${y*100+56}" r="7" fill="#fff"/>`).join('')}
+ const ry=M.findIndex(q=>q.includes('R'));if(ry>=0)o+=`<g transform="translate(${M[ry].indexOf('R')*100} ${ry*100})">${ROCKET}</g>`;
+ return `<svg viewBox="${cx*100} ${cy*100} ${cw*100+3} ${ch*100+3}" style="left:calc(var(--t)*${cx});top:calc(var(--t)*${cy});width:calc(var(--t)*${cw+.03});height:calc(var(--t)*${ch+.03})">${o}</svg>` /* a hair of overlap hides the joins */ }
+const ROCKET=`<ellipse cx="100" cy="182" rx="96" ry="20" fill="#000" opacity=".28"/><path d="M52 108L12 156V184L56 160Z" fill="#b31d1f"/><path d="M148 108L188 156V184L144 160Z" fill="#b31d1f"/><path d="M100-46Q156 10 148 100L138 166H62L52 100Q44 10 100-46Z" fill="#f4f6fb"/><path d="M100-46Q156 10 148 100L138 166H112Q132 60 100-46Z" fill="#c3cbdf"/><path d="M100-46Q130-16 141 24H59Q70-16 100-46Z" fill="#e5322d"/><circle cx="100" cy="70" r="26" fill="#2b3350"/><circle cx="100" cy="70" r="18" fill="#9ff3ff"/><rect x="58" y="128" width="84" height="14" fill="#ffc81f"/><rect x="70" y="166" width="60" height="16" rx="5" fill="#2b3350"/>`;
+function ground(){
+ let o='';for(let y=0;y<MH;y+=13)for(let x=0;x<MW;x+=12)o+=chunk(x,y,Math.min(12,MW-x),Math.min(13,MH-y));$('ground').innerHTML=o;
+ $('dark').innerHTML=W_.dark.map(([x,y,w,h])=>{let d='',e='';for(let q=y;q<y+h;q++)for(let p=x;p<x+w;p++)if(under(p,q)==='k')d+=`M${p*100} ${q*100}h100v100h-100z`;
+  BOT.forEach(([p,q])=>{if(at(p,q)==='k'&&p>=x&&p<x+w&&q>=y&&q<y+h)e+=`<circle cx="${p*100+40}" cy="${q*100+56}" r="7" fill="#fff"/><circle cx="${p*100+62}" cy="${q*100+56}" r="7" fill="#fff"/>`});
+  return `<svg viewBox="${x*100} ${y*100} ${w*100} ${h*100}" style="left:calc(var(--t)*${x});top:calc(var(--t)*${y});width:calc(var(--t)*${w});height:calc(var(--t)*${h})"><path d="${d}" fill="#120c26" stroke="#120c26" stroke-width="8" stroke-linejoin="round"/>${e}</svg>`}).join('')}
 const ROCK=svg(`<ellipse cx="52" cy="84" rx="42" ry="12" opacity=".22"/>${pth('M10 78Q6 40 34 22Q66 8 84 34Q100 60 90 80Q50 96 10 78Z','#8c6a5a')}${pth('M20 60Q20 36 40 28Q62 20 72 36Q50 38 42 58Q34 68 20 60Z','#b8907b')}`,'0 0 100 100'),
  ICE=svg(`<ellipse cx="52" cy="88" rx="44" ry="10" opacity=".18"/><rect x="8" y="10" width="84" height="78" rx="12" fill="#6cc4f5"/><rect x="8" y="10" width="84" height="56" rx="12" fill="#b9ecff"/><path d="M22 50L46 20M40 54l14-18" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`,'0 0 100 100'),
  SCRAP=r=>svg(`<ellipse cx="50" cy="84" rx="42" ry="10" opacity=".2"/>`+[box(12,54,46,28,G,2)+cir(68,62,20,K)+cir(68,62,8,Y),box(40,50,46,32,Rd,2)+`<path d="M12 76L44 30" stroke="${G}" stroke-width="11" stroke-linecap="round"/>`,cir(34,60,22,B)+cir(34,60,8,W)+box(50,44,38,38,Y,2)][r],'0 0 100 100'),
  GEMS=svg(`<ellipse cx="50" cy="88" rx="26" ry="7" opacity=".2"/>${pth('M26 34L38 18H62L74 34L50 78Z','#e44bd0')}${pth('M26 34H74L50 78Z','#c22fb0')}${pth('M38 18L50 34L62 18Z','#ffb8f3')}${pth('M38 34H62L50 78Z','#f07be0')}`,'0 0 100 100');
+const DOOR=svg(`<rect x="0" y="-14" width="100" height="112" rx="10" fill="#2b3350"/><rect x="8" y="-6" width="84" height="96" rx="6" fill="#c9a227"/><rect x="8" y="-6" width="84" height="8" rx="4" fill="#ffe9a0"/><path d="M50 2V90" stroke="#8a6c10" stroke-width="5"/><circle cx="50" cy="44" r="27" fill="#2b3350"/><circle cx="50" cy="44" r="21" fill="#fff"/><path d="M38 44H62" stroke="#e5322d" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="34" r="4.5" fill="#e5322d"/><circle cx="50" cy="54" r="4.5" fill="#e5322d"/>`,'0 0 100 100');
+let cells=[]; // things on the map, so the far-away ones can be switched off
+function cull(){const m=$('map'),a=m.clientWidth/T+2,b=m.clientHeight/T+2;for(const[e,x,y]of cells){const off=Math.abs(x-hx)>a||Math.abs(y-hy)>b;if(e.hidden!==off)e.hidden=off}}
 function items(){
- const o=[];const put=(x,y,h,c='',e='')=>o.push(`<div class="it" ${e} style="left:calc(var(--t)*${x});top:calc(var(--t)*${y})"><div class="${c}">${h}</div></div>`);
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);if('oij'.includes(t)&&!gone.has(id(x,y))&&!LOOT.some(l=>l.x===x&&l.y===y))put(x,y,t==='o'?ROCK:t==='i'?ICE:SCRAP((x+y*2)%3),'',`id="o${id(x,y)}"`)}
+ const o=[];const put=(x,y,h,c='',e='')=>o.push(`<div class="it" data-p="${x},${y}" ${e} style="left:calc(var(--t)*${x});top:calc(var(--t)*${y})"><div class="${c}">${h}</div></div>`);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);if('oijD'.includes(t)&&!gone.has(id(x,y))&&!LOOT.some(l=>l.x===x&&l.y===y))put(x,y,t==='D'?DOOR:t==='o'?ROCK:t==='i'?ICE:SCRAP((x+y*2)%3),'',`id="o${id(x,y)}"`)}
  LOOT.forEach(l=>{if(!has1(S.got,l))put(l.x,l.y,`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="56" fill="#fff" opacity=".45"/><circle cx="50" cy="50" r="46" fill="#ffe27a" stroke="#fff" stroke-width="6"/><svg x="8" y="10" width="84" height="80" viewBox="${VB[l.a]}"><g style="--c:${COL[S.col]}">${l.part.p.map(q=>q.replace('~','')).join('')}</g></svg></svg>`,'bob')});
  GEM.forEach(([x,y,b],i)=>{if(!(S.gems>>i&1)&&(!b||has('radar')))put(x,y,GEMS,'bob')});
  BOT.forEach(([x,y],i)=>{if(S.bots>>i&1)put(...CREW[i],svg(tiny(i),'-50 -84 100 100'),'',`id="c${i}"`);else{put(x,y,svg(tiny(i),'-50 -84 100 100'),'bob');put(...CREW[i],svg(tiny(i),'-50 -84 100 100'),'empty')}});
- $('items').innerHTML=o.join('');$('dark').style.opacity=NEED.k.some(has)?0:.95}
+ $('items').innerHTML=o.join('');cells=[...$('items').children].map(e=>[e,...e.dataset.p.split(',').map(Number)]);cull();$('dark').style.opacity=NEED.k.some(has)?0:.95}
 function place(x,y,lift=0){hx=x;hy=y;const w=$('map').clientWidth,h=$('map').clientHeight,cx=(x+.5)*T,cy=(y+.5)*T,f=(c,v,m,a=0,b=0)=>m+a+b<=v?(v-m)/2:Math.min(a,Math.max(v-m-b,v/2-c)); // a, b: room for the buttons and the message
  $('hero').style.transform=`translate(${cx-T*.675}px,${cy-T*1.18-lift*T}px)`;$('world').style.transform=`translate(${f(cx,w,MW*T)}px,${f(cy,h,MH*T,h<500?56:w<560?116:72,h<500?64:96)}px)`}
 const hero=fly=>{$('hero').innerHTML=svg(`<ellipse cx="150" cy="332" rx="100" ry="14" opacity=".22"/>`+(fly&&has('jet')?pth('M22 236h28l-14 62z','#ff8a1f')+pth('M250 236h28l-14 62z','#ff8a1f')+pth('M29 236h14l-7 34z',Y)+pth('M257 236h14l-7 34z',Y):'')+robot(S))};
-function mini(){const c=$('mini'),g=c.getContext('2d');c.width=MW*6;c.height=MH*6;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);g.fillStyle=x>=14&&x<17&&y>=9&&y<12?'#b9a4f2':t==='T'?'#2c8a45':t==='S'?'#fff1c4':t==='o'&&!gone.has(id(x,y))?'#8c6a5a':FLOOR[under(x,y)]||'#62bb58';if(t==='k')g.fillStyle='#2a2145';g.fillRect(x*6,y*6,6,6)}
+function mini(){const c=$('mini'),g=c.getContext('2d');c.width=MW*6;c.height=MH*6;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);const[ca,cb,cw,ch]=CAMP;g.fillStyle=x>=ca&&x<ca+cw&&y>=cb&&y<cb+ch?W_.camp[1]:t==='D'&&!gone.has(id(x,y))?'#ffc81f':t==='R'?'#e5322d':t==='T'?(wn===2?'#29d3d9':'#2c8a45'):t==='S'?'#fff1c4':t==='o'&&!gone.has(id(x,y))?'#8c6a5a':FLOOR[under(x,y)];if(t==='k')g.fillStyle='#1c1533';g.fillRect(x*6,y*6,6,6)}
  g.fillStyle='#fff';g.fillRect(Math.round(hx)*6-2,Math.round(hy)*6-2,10,10);g.fillStyle='#e5322d';g.fillRect(Math.round(hx)*6,Math.round(hy)*6,6,6)}
 const nParts=()=>LOOT.filter(l=>has1(S.got,l)).length;
 const bits=n=>n.toString(2).replace(/0/g,'').length;
 function hud(){$('bShop').classList.toggle('new',S.got.some((g,i)=>g&~S.own[i])); // red dot: a found part is waiting to be built
- const n=Math.ceil(S.bat/6);$('cells').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');$('cells').className=n<3?'low':'';$('count').textContent=`Robots ${bits(S.bots)}/8 · Parts ${nParts()}/15 · Gems ${bits(S.gems)}/6`}
+ const n=Math.ceil(S.bat/6);$('cells').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');$('cells').className=n<3?'low':'';$('count').textContent=`Robots ${bits(S.bots)}/${BOT.length} · Parts ${nParts()}/15 · Gems ${bits(S.gems)}/${GEM.length}`;const w2=wn===2||everyone(1,S);$('bWorld').hidden=!w2;$('bWorld').textContent=wn===2?'World 1':'World 2'}
 const say=(t,b,fn)=>{$('say').hidden=!t;$('sayT').textContent=t||'';$('sayB').hidden=!b;$('sayB').textContent=b||'';$('sayB').onclick=e=>{e.stopPropagation();fn()}};
-function size(){const m=$('map'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;T=Math.round(Math.max(H<500?48:58,Math.min(96,Math.min(W,H)/8)));const w=$('world').style;w.setProperty('--t',T+'px');w.width=MW*T+'px';w.height=MH*T+'px';place(hx,hy)}
+function size(){const m=$('map'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;T=Math.round(Math.max(H<500?48:58,Math.min(96,Math.min(W,H)/8)));const w=$('world').style;w.setProperty('--t',T+'px');w.width=MW*T+'px';w.height=MH*T+'px';place(hx,hy);cull()}
 addEventListener('resize',size);new ResizeObserver(size).observe($('map'));addEventListener('orientationchange',()=>{scrollTo(0,0);setTimeout(size,300)}); // the iPad reports its new size late when it turns
 function show(){['shop','gar','over'].forEach(i=>$(i).hidden=true);$('hud').hidden=$('mini').hidden=false;hero();items();hud();mini();size()}
 
@@ -372,11 +448,12 @@ const step=(x,y,ms,hop)=>new Promise(done=>{const a=hx,b=hy,t0=performance.now()
 const flat=()=>say('Battery empty! Solve 5 to power up.','Recharge',charge);
 async function go(tx,ty){
  const sg=SIGNS.find(q=>q[0]===tx&&q[1]===ty);go.sign=sg;if(sg){tx=sg[2];ty=sg[3]}
+ if(at(tx,ty)==='R'){say(everyone(2,S)?'Your rocket! Thank you for rescuing everyone.':'Your rocket! It will wait here until every tiny robot is safe.');return}
  if(wall(at(tx,ty))){sfx.oops();return}
  if(S.bat<=0)return flat();
  goal=[tx,ty];say('');const g=$('goal');g.hidden=false;g.style.left=`calc(var(--t)*${tx})`;g.style.top=`calc(var(--t)*${ty})`;
  if(moving)return;moving=true;let stop='',flying=false,n=0;
- while(goal&&(hx!==goal[0]||hy!==goal[1])){
+ while(goal&&([tx,ty]=goal,hx!==goal[0]||hy!==goal[1])){
   const nx=route(hx,hy,...goal)[0];if(!nx)break;const[x,y]=nx,t=at(x,y),k=id(x,y),here=gone.has(k)?'.':t;
   if(!ok(x,y)){stop=t;break}
   if(here==='o'&&has('drill')||here==='i'||here==='j'&&has('magnet')){sfx.crunch();gone.add(k);$('o'+k)?.firstChild.classList.add('gone');await wait(calm?50:260)}
@@ -384,24 +461,27 @@ async function go(tx,ty){
   const fly=(here==='~'&&!has('boat'))||(here==='c');if(fly!==flying){hero(fly);flying=fly}
   if(n++%3===0&&here!=='j')sfx.roll();
   await step(x,y,has('wheels')?120:!S.eq[0]?200:here==='c'?260:175,here==='o'?.8:here==='m'&&has('springs')?.55:fly?.3:has('springs')?.22:.04);
-  S.bat--;if(!NEED[at(x,y)])safe=[x,y];if(n%6===0||S.bat<8)hud();if(n%4===0)save();mini();
+  S.bat--;if(!NEED[at(x,y)])safe=[x,y];if(n%6===0||S.bat<8)hud();if(n%4===0)save();mini();cull();
   if(found(x,y)){stop='!';break}
   if(S.bat<=0){stop='0';break}}
  goal=null;moving=false;$('goal').hidden=true;if(flying)hero();hud();save();
  if(!$('gar').hidden||!$('shop').hidden)return;
- if(stop==='0')flat();else if(stop&&stop!=='!'){sfx.oops();const can=LOOT.some(l=>NEED[stop].includes(l.k)&&has1(S.got,l));say(RIDDLE[stop]+(can?'':' Look around for a part that can.'),can&&'Workshop',()=>garage())}else if(!stop&&go.sign)say(go.sign[7])}
+ if(stop==='0')flat();else if(stop==='D'){const k=id(...route(hx,hy,tx,ty)[0]||[0,0]);say('A locked vault door! Solve 4 divisions to open it.','Unlock',()=>job({door:k,n:4,nd:4}))}else if(stop&&stop!=='!'){sfx.oops();const can=LOOT.some(l=>NEED[stop].includes(l.k)&&has1(S.got,l));say(riddle(stop)+(can?'':' Look around for a part that can.'),can&&'Workshop',()=>garage())}else if(!stop&&go.sign)say(go.sign[7])}
 function found(x,y){
  const l=LOOT.find(q=>q.x===x&&q.y===y&&!has1(S.got,q));
  if(l){S.got[l.a]|=1<<l.i;sfx.win();items();hud();say(`You found a new part: ${l.part.n}! ${l.part.d} Build it now, or any time at the Workshop.`,'Build it',()=>{tab=l.a;job({slot:l.a,id:l.i+1,n:5})});return true}
  let i=GEM.findIndex(([a,b,u],j)=>a===x&&b===y&&!(S.gems>>j&1)&&(!u||has('radar')));
- if(i>=0){S.gems|=1<<i;sfx.gem();items();hud();if(S.gems===63){sfx.win();say('That is every gem! Rainbow paint is waiting in the workshop.','Workshop',()=>garage())}else say(`A shiny gem! ${6-bits(S.gems)} more to find for rainbow paint.`);return true}
+ if(i>=0){S.gems|=1<<i;sfx.gem();items();hud();if(allGems(wn,S)){sfx.win();say(`That is every gem! ${wn===2?'Ice':'Rainbow'} paint is waiting in the workshop.`,'Workshop',()=>garage())}else say(`A shiny gem! ${GEM.length-bits(S.gems)} more to find for ${wn===2?'ice':'rainbow'} paint.`);return true}
  i=BOT.findIndex(([a,b],j)=>a===x&&b===y&&!(S.bots>>j&1));if(i<0)return false;
  S.bots|=1<<i;sfx.win();items();hud();
- if(!calm){const e=$('c'+i),[p,q]=CREW[i];e.style.zIndex=5;e.animate([{transform:`translate(${(x-p)*T}px,${(y-q)*T}px)`},{transform:`translate(${(x-p)*T}px,${(y-q-.9)*T}px)`,offset:.35},{transform:'none'}],{duration:2400,easing:'ease-in-out'})} // the rescued robot flies to camp
+ if(!calm){const e=$('c'+i),[p,q]=CREW[i];e.style.zIndex=5;e.hidden=false;e.animate([{transform:`translate(${(x-p)*T}px,${(y-q)*T}px)`},{transform:`translate(${(x-p)*T}px,${(y-q-.9)*T}px)`,offset:.35},{transform:'none'}],{duration:2400,easing:'ease-in-out'})} // the rescued robot flies to camp
  $('hero').firstChild.classList.add('cheer');setTimeout(()=>$('hero').firstChild?.classList.remove('cheer'),1600);
- const left=8-bits(S.bots);
- if(left)say(left===7?`You found ${NAMES[i]}! They are flying to Robot camp. 7 more to find! Look for signs and glowing robot parts!`:`You found ${NAMES[i]}! They are flying to Robot camp. ${left} more to find.`,CODES&&'Save code',showCode);
- else setTimeout(()=>{card(`<h2>You rescued every robot!</h2><div class="row">${NAMES.map((n,j)=>svg(tiny(j),'-40 -80 80 84').replace('<svg','<svg style="width:64px;height:70px"')).join('')}</div><p>They made you a present: gold paint! It is in the workshop.</p>${CODES?codeBox():''}<button class="go" id="k">Keep exploring</button>`);$('k').onclick=()=>{$('over').hidden=true}},1400);
+ const left=BOT.length-bits(S.bots);save();
+ if(left)say(left===BOT.length-1?`You found ${NAMES[i]}! They are flying to Robot camp. ${left} more to find! Look for signs and glowing robot parts!`:`You found ${NAMES[i]}! They are flying to Robot camp. ${left} more to find.`,CODES&&'Save code',showCode);
+ else setTimeout(()=>{const crew=`<div class="row">${NAMES.map((n,j)=>svg(tiny(j),'-40 -80 80 84').replace('<svg','<svg style="width:56px;height:62px"')).join('')}</div>`;
+  if(wn===2)card(`<h2>You rescued everyone on Crystal Planet!</h2>${crew}<p>They made you a present: galaxy paint! It is in the workshop.</p><button class="go" id="k">Keep exploring</button>`);
+  else{card(`<h2>You rescued every robot!</h2>${crew}<p>They made you gold paint, and they built you a rocket! Your code word for World 2 is</p><div class="code"><span>${CODEWORD}</span></div><div class="row"><button class="go" id="w2">Blast off to World 2</button><button id="k">Keep exploring</button></div>`);$('w2').onclick=()=>travel(2)}
+  $('k').onclick=()=>{$('over').hidden=true}},1400);
  return true}
 $('map').addEventListener('click',e=>{if(e.target.closest('#hud button,#say'))return;const r=$('world').getBoundingClientRect();go(Math.floor((e.clientX-r.left)/T),Math.floor((e.clientY-r.top)/T))});
 const hush=()=>{goal=null};
@@ -412,7 +492,7 @@ let tab=0;
 function garage(msg){
  hush();save();$('shop').hidden=$('over').hidden=true;$('gar').hidden=false;
  $('gbot').innerHTML=svg(robot(S));
- $('paint').innerHTML=COL.map((c,i)=>i===6&&S.bots<255||i===7&&S.gems<63?'':`<button data-i="${i}" class="${i===S.col?'on':''}" style="background:${i===7?'linear-gradient(135deg,#ff4d4d,#ffb020,#3ecf6b,#2f8df5,#a14df0)':c}" aria-label="${CN[i]} paint"></button>`).join('');
+ $('paint').innerHTML=COL.map((c,i)=>i===6&&!(S.gold||wn===1&&everyone(1,S))||i===7&&!(S.rain||wn===1&&allGems(1,S))||i===8&&!(wn===2&&everyone(2,S))||i===9&&!(wn===2&&allGems(2,S))?'':`<button data-i="${i}" class="${i===S.col?'on':''}" style="background:${SW[i]}" aria-label="${CN[i]} paint"></button>`).join('');
  $('paint').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.col=+b.dataset.i;sfx.key();garage()});
  $('tabs').innerHTML=SLOTS.map((s,i)=>`<button class="${i===tab?'on':''}${S.got[i]&~S.own[i]?' new':''}" aria-pressed="${i===tab}">${s}</button>`).join('');
  $('tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{tab=i;sfx.key();garage()});
@@ -426,13 +506,23 @@ $('gCode').onclick=()=>showCode();
 const card=h=>{$('over').hidden=false;$('card').innerHTML=h;$('card').className='';void $('card').offsetWidth;$('card').className='pop'};
 const codeBox=()=>`<p>Your robot memory code. Write it down!</p><div class="code">${encode().map(w=>`<span>${w.toUpperCase()}</span>`).join('')}</div>`;
 function title(){
- $('say').hidden=$('hud').hidden=$('mini').hidden=true;const d=load();
- card(`<h1>Robot rescue workshop</h1>${svg(robot(d?d.S:{col:2,eq:[1,3,4,1]})).replace('<svg','<svg style="height:min(34vh,280px);overflow:visible"')}<p>${d?`Welcome back! You have found ${bits(d.S.bots)} of 8 robots.`:'Eight tiny robots are lost in the wild. Drive out, find new parts, and build upgrades to reach the tricky spots!'}</p><div class="row">${d?'<button class="go" id="r">Keep going</button><button id="k">New game</button>':'<button class="go" id="k">Start driving</button>'}${CODES?'<button id="c">I have a code</button>':''}</div>`);
- const fromScratch=()=>{S=fresh();begin();save()};
- if(d)$('r').onclick=()=>{S=d.S;gone=new Set(d.gone);safe=d.safe;begin2();say('Welcome back! Tap anywhere to drive.')};
- $('k').onclick=d?()=>{card(`<h2>Start all over?</h2>${svg(robot(d.S)).replace('<svg','<svg style="height:min(30vh,220px);overflow:visible"')}<p>Your robot and everything you found will be gone.</p><div class="row"><button class="go" id="no">Keep my robot</button><button id="yes">Start over</button></div>`);$('no').onclick=title;$('yes').onclick=fromScratch}:fromScratch;
- if(CODES)$('c').onclick=()=>enter()}
-function begin(){S.on=1;gone=new Set();safe=[...HOME];hx=12;hy=8;tab=0;show();say(S.bots?'':'Eight tiny robots are lost, and one is very close! Tap anywhere to drive.')}
+ $('say').hidden=$('hud').hidden=$('mini').hidden=true;const d1=load(1),d2=load(2),n=last()===2&&d2?2:d1?1:d2?2:0,d=n===2?d2:d1,open=d2||d1&&everyone(1,d1.S),other=n===2?1:2;
+ card(`<h1>Robot rescue workshop</h1>${svg(robot(d?d.S:{col:2,eq:[1,3,4,1]})).replace('<svg','<svg style="height:min(34vh - 42px,280px);overflow:visible"')}<p>${d?`Welcome back! ${everyone(n,d.S)?`You rescued everyone in World ${n}!`:`You have found ${bits(d.S.bots)} of ${WORLDS[n].bot.length} robots in World ${n}.`}`:'Eight tiny robots are lost in the wild. Drive out, find new parts, and build upgrades to reach the tricky spots!'}</p><div class="row">${d?`<button class="${n===1&&open&&!d2?'':'go'}" id="r">Keep going</button>${open||n===2?`<button class="${n===1&&!d2?'go':''}" id="o">Go to World ${other}</button>`:''}`:'<button class="go" id="k">Start driving</button>'}</div><div class="row">${d?'<button class="link" id="k">New game</button>':''}${open?'':'<button class="link" id="cw">I have a code word</button>'}</div>`);
+ const fromScratch=()=>n===2?land():(useWorld(1),S=fresh(),begin(),save());
+ if(d)$('r').onclick=()=>resume(n,d);
+ if($('o'))$('o').onclick=()=>travel(other);
+ if($('cw'))$('cw').onclick=()=>codeWord();
+ $('k').onclick=d?()=>{card(`<h2>Start World ${n} all over?</h2>${svg(robot(d.S)).replace('<svg','<svg style="height:min(30vh,220px);overflow:visible"')}<p>Everything you found in World ${n} will be gone.</p><div class="row"><button class="go" id="no">Keep my robot</button><button id="yes">Start over</button></div>`);$('no').onclick=title;$('yes').onclick=fromScratch}:fromScratch}
+function codeWord(msg){
+ card(`<h2>Type the code word</h2><p id="m" aria-live="polite">${msg||'It opens World 2.'}</p><input id="cwi" aria-label="Code word" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="12"><div class="row"><button class="go" id="k">Open</button><button id="b">Back</button></div>`);
+ const i=$('cwi'),t=()=>{if(i.value.trim().toUpperCase()===CODEWORD){i.blur();sfx.win();travel(2)}else{sfx.oops();codeWord('That is not the code word. Try again!')}};
+ i.focus();$('k').onclick=t;i.onkeydown=e=>{if(e.key==='Enter')t()};$('b').onclick=title}
+function resume(n,d){useWorld(n);S=d.S;gone=new Set(d.gone);safe=d.safe;tab=0;begin2();save();say(`Welcome back to World ${n}! Tap anywhere to drive.`)}
+async function travel(n){hush();while(moving)await wait(30);save();const d=load(n);if(d)resume(n,d);else if(n===2)land();else{useWorld(1);S=fresh();begin();save()}}
+function land(){ // a first visit to World 2 keeps his paint and what the game knows about his facts, but not his parts
+ const o=load(1)?.S,k=load(2)?.S;useWorld(2);S=fresh();S.bat=W_.start;S.gold=1;S.rain=o&&allGems(1,o)||k?.rain?1:0;const f=k||o;if(f){S.col=f.col>7?6:f.col;['score','seen','turn','times'].forEach(q=>S[q]=f[q]);S.dn=f.dn||0}
+ begin();save()}
+function begin(){S.on=1;gone=new Set();safe=[...HOME];[hx,hy]=HOME;tab=0;show();say(S.bots?'':W_.hello)}
 function showCode(){
  hush();const f=practice().map(i=>PAIRS[i].join(' × '));
  card(`<h2>Save your robot</h2>${S.own.some(Boolean)?codeBox():'<p>Build a part first, then you can save.</p>'}<button class="go" id="k">Keep playing</button><button class="link" id="g">For grown-ups</button><p id="gt" hidden></p>`);
@@ -449,33 +539,35 @@ function enter(ws=[],msg=''){
  $('u').onclick=()=>enter(ws.slice(0,-1));$('b').onclick=title}
 
 $('bCode').onclick=showCode;$('bCode').hidden=$('gCode').hidden=!CODES;
+$('bWorld').onclick=()=>travel(wn===2?1:2);
 $('bSound').onclick=()=>{sound=!sound;$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)};
 
 /* ---------- solving facts: building a part, or charging the battery ---------- */
 let J;
-function job(o){J={...o,done:0,q:pick(o.n),val:'',tries:0,lock:false};$('over').hidden=$('gar').hidden=true;$('shop').hidden=false;$('ask').style.visibility='';$('bSnap').textContent=o.charge?'Power up':'Snap it on';ask();draw()}
+function job(o){J={...o,done:0,q:pick(o.n,o.nd??(W_.div?Math.ceil(o.n/2)-(o.charge?1:0):0)),val:'',tries:0,lock:false};$('over').hidden=$('gar').hidden=true;$('shop').hidden=false;$('ask').style.visibility='';$('bSnap').textContent=o.charge?'Power up':o.door?'Unlock':'Snap it on';ask();draw()}
 const charge=()=>job({charge:true,n:5,from:S.bat});
-const draw=last=>{$('bench').innerHTML=J.charge?svg(robot(S)+box(330,90,40,18,G)+`<rect x="300" y="104" width="100" height="226" rx="16" fill="${K}"/>`+[0,1,2,3,4].map(i=>`<rect class="${i===last?'snap':''}" x="312" y="${282-i*42}" width="76" height="34" rx="7" fill="${i<J.done?'#3ddc6b':'#46507a'}"/>`).join(''),'-10 -20 430 362'):svg(robot({...S,work:{slot:J.slot,id:J.id,done:J.done},last}))};
+const draw=last=>{$('bench').innerHTML=J.door?svg(robot(S)+`<g transform="translate(310 60) scale(1.9 2.7)">${DOOR.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`+[0,1,2,3].map(i=>`<circle class="${i===last?'snap':''}" cx="${342+i*42}" cy="300" r="15" fill="${i<J.done?'#3ddc6b':'#e5322d'}" stroke="#fff" stroke-width="4"/>`).join(''),'-10 -20 530 362'):J.charge?svg(robot(S)+box(330,90,40,18,G)+`<rect x="300" y="104" width="100" height="226" rx="16" fill="${K}"/>`+[0,1,2,3,4].map(i=>`<rect class="${i===last?'snap':''}" x="312" y="${282-i*42}" width="76" height="34" rx="7" fill="${i<J.done?'#3ddc6b':'#46507a'}"/>`).join(''),'-10 -20 430 362'):svg(robot({...S,work:{slot:J.slot,id:J.id,done:J.done},last}))};
 function ask(){
- const[a,b]=J.q[J.done];J.val='';J.tries=0;J.lock=false;J.t0=performance.now();J.first=null;
- $('qt').textContent=`${a} × ${b} =`;$('ans').textContent='';$('tip').textContent='';$('ans').classList.remove('bad');
+ const f=J.q[J.done];J.val='';J.tries=0;J.lock=false;J.t0=performance.now();J.first=null;
+ $('qt').textContent=words(f)+' =';$('ans').textContent='';$('tip').textContent=f[2]&&!(S.dn>2)?`Think: ${f[0]} × what makes ${f[0]*f[1]}?`:'';$('ans').classList.remove('bad');
  $('prog').innerHTML=J.q.map((_,i)=>`<i class="${i<J.done?'on':''}"></i>`).join('')}
 document.addEventListener('visibilitychange',()=>{if(J)J.t0=null});
 function type(d){if(!J||J.lock)return;if(J.first==null&&J.t0!=null)J.first=performance.now()-J.t0;if(J.val.length<3){J.val+=d;$('ans').classList.remove('bad');$('tip').textContent='';$('ans').textContent=J.val;sfx.key()}}
 const del=()=>{if(J&&!J.lock){J.val=J.val.slice(0,-1);$('ans').classList.remove('bad');$('ans').textContent=J.val}};
 async function snap(){
- if(!J||J.lock||!J.val)return;const f=J.q[J.done],[a,b]=f;
- if(+J.val!==a*b){J.tries++;sfx.oops();const el=$('ans');el.classList.remove('no');void el.offsetWidth;el.classList.add('no','bad');J.val='';$('tip').textContent='Not quite. Try again!';return} // the wrong answer stays, in red, until he types
+ if(!J||J.lock||!J.val)return;const f=J.q[J.done];
+ if(+J.val!==answer(f)){J.tries++;sfx.oops();const el=$('ans');el.classList.remove('no');void el.offsetWidth;el.classList.add('no','bad');J.val='';$('tip').textContent='Not quite. Try again!';return} // the wrong answer stays, in red, until he types
  J.lock=true;const miss=J.tries>0;grade(f,J.t0==null?null:J.first,miss);
- if(miss){const at=J.done+3;if(at<J.n&&!J.q.slice(J.done+1).some(p=>key(...p)===key(...f))){ // bring it back a few turns later, in place of an easy one
-   J.q[at]=[b,a]}}
- J.done++;save();sfx.snap();draw(J.done-1);$('prog').children[J.done-1].className='on';$('tip').textContent=J.charge?'Zap!':'Snap!';
+ if(miss){const at=J.done+3;if(at<J.n&&!J.q.slice(J.done+1).some(p=>fk(p)===fk(f))){ // bring it back a few turns later, in place of an easy one
+   J.q[at]=f[2]?f:[f[1],f[0]]}}
+ J.done++;save();sfx.snap();draw(J.done-1);$('prog').children[J.done-1].className='on';$('tip').textContent=J.charge?'Zap!':J.door?'Click!':'Snap!';
  const job=J;await wait(650);if(J!==job)return;
 
  if(J.done<J.n)return ask();
  const{slot,id:pid}=job;J=null;sfx.win();$('ask').style.visibility='hidden';
- if(job.charge)S.bat=60;else{S.own[slot]|=1<<pid-1;S.eq[slot]=pid}
+ if(job.charge)S.bat=60;else if(job.door)gone.add(job.door);else{S.own[slot]|=1<<pid-1;S.eq[slot]=pid}
  $('bench').innerHTML=svg(robot(S));$('bench').firstChild.classList.add('cheer');await wait(calm?300:1200);
+ if(job.door){sfx.crunch();save();show();say('The vault is open! What is inside?');return}
  if(job.charge){save();show();say('All powered up!');return}
  const nm=P[slot][pid-1].n;garage(`${nm} ready! Come back to the Workshop any time to swap parts.`)}
 $('keys').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button>${d}</button>`).join('')+'<button id="bDel" aria-label="Delete"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M16 3H42a4 4 0 0 1 4 4V29a4 4 0 0 1-4 4H16L3 18Z" fill="#e5322d"/><path d="M22 11L36 25M36 11L22 25" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>';
@@ -488,10 +580,9 @@ const DIR={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
 addEventListener('keydown',e=>{const d=DIR[e.key];if(d&&$('shop').hidden&&$('gar').hidden&&$('over').hidden&&!moving){e.preventDefault();go(hx+d[0],hy+d[1])}});
 
 /* ---------- start ---------- */
-ground();
-const start=d=>{S=d?.S?.got?d.S:fresh();if(d?.S?.on&&d.S.got){gone=new Set(d.gone);safe=d.safe;begin2()}else{show();title()}window.claude?.hot?.snapshot?.(()=>({S,gone:[...gone],safe}))};
+const start=d=>{useWorld(d?.wn===2?2:last());S=d?.S?.got?d.S:fresh();if(d?.S?.on&&d.S.got){gone=new Set(d.gone);safe=d.safe;begin2()}else{show();title()}window.claude?.hot?.snapshot?.(()=>({wn,S,gone:[...gone],safe}))};
 const begin2=()=>{hx=safe[0];hy=safe[1];show()};
-window.game={LOOT,SIGNS,get S(){return S},set S(v){S=v},get J(){return J},get at(){return[hx,hy]},get moving(){return moving},encode,decode,WORDS,PAIRS,practice,fresh,begin,show,garage,M,BOT,GEM,NEED,P,ok,wall,go}; // handy for testing
+window.game={get safe(){return safe},get LOOT(){return LOOT},get SIGNS(){return SIGNS},get wn(){return wn},get gone(){return gone},pick,words,answer,travel,WORLDS,title,get S(){return S},set S(v){S=v},get J(){return J},get at(){return[hx,hy]},get moving(){return moving},encode,decode,WORDS,PAIRS,practice,fresh,begin,show,garage,get M(){return M},get BOT(){return BOT},get GEM(){return GEM},NEED,P,ok,wall,go}; // handy for testing
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
