@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Robot rescue workshop</title>
+<meta name="claude:search" content="A times tables practice game for kids. Players tap to drive a robot, find parts on the ground, solve multiplication facts up to 10 x 10 to build them into legs, arms, heads and back gear, and mix and match them to explore a top-down tile world of snow, swamp, desert, caves and lakes, finding tiny robots and gems. No timer, wrong answers can simply be tried again, and progress saves by itself in the browser. A maths fluency, multiplication, robot building and exploration game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Robot rescue">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2340;--red:#e5322d;--yel:#ffc81f;--blue:#1877e0;--deep:#173a8c;--sky1:#6fd0e6;--sky2:#d9f4ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:auto;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:700 18px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,.big,button{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}[hidden]{display:none!important}
+button{font-size:22px;min-height:52px;padding:10px 24px;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 5px 0 #b9c2d6;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b9c2d6}
+button.go{background:var(--yel);box-shadow:0 5px 0 #c98f00}button.go:active{box-shadow:0 1px 0 #c98f00}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px var(--ink)}
+.screen{position:absolute;inset:0;overflow:hidden}
+.pop{animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".3" stop-color="#ffb020"/><stop offset=".55" stop-color="#3ecf6b"/><stop offset=".8" stop-color="#2f8df5"/><stop offset="1" stop-color="#a14df0"/></linearGradient></defs></svg>
+
+<style>
+#map{background:#7d86a0;cursor:pointer}
+#world{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}
+#ground{position:absolute;inset:0;width:100%;height:100%}
+#world .it{position:absolute;width:var(--t);height:var(--t);pointer-events:none}.it svg{width:100%;height:100%;overflow:visible;display:block}
+.bob{animation:bob 1.2s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8%)}}
+.gone{animation:gone .45s forwards}@keyframes gone{to{transform:scale(1.6) rotate(25deg);opacity:0}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+#world .empty{filter:brightness(0);opacity:.13}
+#dark{position:absolute;left:calc(var(--t)*10);top:var(--t);width:calc(var(--t)*5);height:calc(var(--t)*4);overflow:visible;pointer-events:none;transition:opacity .6s}
+#hero{position:absolute;left:0;top:0;width:calc(var(--t)*1.35);height:calc(var(--t)*1.6);pointer-events:none;will-change:transform}#hero svg{width:100%;height:100%;overflow:visible}
+#goal{position:absolute;width:var(--t);height:var(--t);border:5px solid #fff;border-radius:22%;pointer-events:none;animation:bob .5s infinite alternate}
+#hud{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}#hud>*{pointer-events:auto}#hud button{font-size:18px;min-height:48px;padding:8px 16px}
+#hud .sp{flex:1}
+#bBat b{font-weight:400}@media(max-width:900px){#bBat b{display:none}}#bBat{display:flex;align-items:center;gap:8px}#cells{display:flex;gap:2px;border:3px solid var(--ink);border-radius:6px;padding:2px}#cells i{width:7px;height:18px;background:#dfe4ef;border-radius:1px}#cells i.on{background:#2aa84a}#cells.low i.on{background:var(--red)}
+#count{background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:17px;min-height:48px;pointer-events:none!important}
+#mini{position:absolute;left:12px;bottom:14px;width:168px;border:4px solid #fff;border-radius:10px;image-rendering:pixelated}
+#say{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 400px));background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 6px 0 #0003;display:flex;gap:10px 16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;cursor:default}
+#say p{flex:1 1 200px;font-size:19px}
+@media(max-width:900px){#say{width:calc(100% - 24px)}#mini{bottom:auto;left:auto;right:12px;top:70px;width:132px}#hud{gap:8px}#hud button,#count{font-size:16px;padding:8px 12px}}
+@media(max-width:560px){#mini{top:124px;width:104px}#hud{gap:7px}#hud button,#count{font-size:15px;padding:8px 10px;min-height:44px}}
+</style>
+<main id="map" class="screen" aria-label="World map. Tap a place to drive there, or use the arrow keys.">
+<div id="world"><svg id="ground"></svg><div id="items"></div><svg id="dark"></svg><div id="goal" hidden></div><div id="hero"></div></div>
+<div id="hud"><button id="bShop" class="go">Workshop</button><button id="bBat" aria-label="Battery. Tap to recharge."><b>Power</b><span id="cells"></span></button><div id="count"></div><span class="sp"></span><button id="bSound" aria-pressed="true">Sound on</button><button id="bCode">Save code</button></div>
+<canvas id="mini" aria-hidden="true"></canvas>
+<div id="say" hidden><p id="sayT" aria-live="polite"></p><button id="sayB" class="go"></button></div>
+</main>
+
+<style>
+#shop{background:var(--deep) radial-gradient(circle at 22px 20px,#2a55b5 0 11px,#0f2c70 11.5px 13px,transparent 13.5px) 0 0/44px 44px;display:flex;flex-direction:column}
+#work{flex:1;display:flex;min-height:0;gap:12px;padding:12px 16px}
+#bench{flex:1 1 0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+#bench svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ask{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff;border-radius:22px;padding:14px;min-height:0}
+#prog{display:flex;gap:6px}#prog i{width:26px;height:16px;border-radius:4px;background:#d9dfec}#prog i.on{background:var(--red)}
+#q{font-size:clamp(44px,9vmin,80px);display:flex;align-items:center;gap:.22em;white-space:nowrap}
+#ans{min-width:1.9em;height:1.2em;border:5px solid var(--ink);border-radius:14px;text-align:center;background:#fff8dc;line-height:1.05}
+#ans.no{animation:no .4s}@keyframes no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#acts button{font-size:20px;padding:10px 18px}#acts button:not(.go){background:#e4e9f5}
+#tip{font-size:17px;text-align:center;min-height:1.4em}
+#ans.bad{color:var(--red);border-color:var(--red);background:#ffe9e6}
+#keys{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:clamp(3px,1vw,10px);padding:10px 10px max(16px,env(safe-area-inset-bottom));background:#0f2c70}
+#bDel{background:#ffd9d3!important}#bDel svg{width:62%;max-width:46px;display:block;margin:auto}#keys button{padding:0;height:clamp(58px,10vh,84px);font-size:clamp(26px,5vw,40px)}
+@media(orientation:portrait){#work{flex-direction:column}#ask{flex:0 0 auto;max-height:72%}}
+</style>
+<section id="shop" class="screen" hidden>
+<div id="work"><div id="bench"></div>
+<div id="ask"><div id="prog"></div><div id="q" class="big"><span id="qt"></span><span id="ans" aria-live="polite"></span></div>
+<div id="acts"><button id="bSnap" class="go">Snap it on</button></div>
+<p id="tip" aria-live="polite"></p></div></div>
+<div id="keys"></div>
+</section>
+
+<style>
+#gar{background:var(--deep) radial-gradient(circle at 22px 20px,#2a55b5 0 11px,#0f2c70 11.5px 13px,transparent 13.5px) 0 0/44px 44px;display:flex;gap:14px;padding:14px}
+#gl{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;align-items:center}#gbot{flex:1 1 0;min-height:0;align-self:stretch;position:relative}#gbot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#paint{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#0f2c70;padding:10px;border-radius:18px}#paint button{width:46px;min-height:46px;padding:0;border-radius:12px;box-shadow:inset 0 -7px 0 #0003}#paint .on{outline:4px solid #fff;outline-offset:-1px}
+#gr{flex:1.15;background:#fff;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tabs button{padding:6px;font-size:20px;background:#e4e9f5}#tabs .on{background:var(--blue);color:#fff;box-shadow:0 5px 0 #0f57ad}
+#tabs button,#bShop{position:relative}#tabs .new::after,#bShop.new::after{content:'';position:absolute;top:-5px;right:-3px;width:20px;height:20px;border-radius:50%;background:var(--red);border:3px solid #fff}#opts .lock{color:#66708c;cursor:default;box-shadow:none;background:#eef1f7}#opts .lock svg{filter:brightness(0);opacity:.16}
+#gmsg{text-align:center;font-size:18px}
+#opts{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px}
+#opts button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;background:#e4e9f5;font-size:20px;min-height:0;gap:2px}
+#opts .pic{flex:1 1 0;min-height:0;align-self:stretch;position:relative;display:block}#opts svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#opts small{font:700 15px/1.25 Nunito,sans-serif}#opts em{font-style:normal;font-size:16px;background:var(--yel);border-radius:8px;padding:4px 12px;margin-top:4px}
+#opts .own em{background:#fff}#opts .on{background:#cfe6ff;outline:5px solid var(--blue);outline-offset:-5px}#opts .on em{background:var(--blue);color:#fff}
+#gbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#gbtn button:disabled{opacity:.4}#gbtn .q{background:#e4e9f5;font-size:18px}
+@media(orientation:portrait){#gar{flex-direction:column}#gl{flex:1 1 0;flex-direction:row}#paint{width:124px;flex:none}#gr{flex:1.9 1 0}}
+@media(max-width:560px){#gar{padding:10px}#paint{width:120px;padding:8px}#paint button{min-height:38px}#opts button{font-size:17px}#opts small{font-size:13px}#gmsg{font-size:16px}#tabs button{font-size:17px}}
+</style>
+<section id="gar" class="screen" hidden>
+<div id="gl"><div id="gbot"></div><div id="paint"></div></div>
+<div id="gr"><div id="tabs"></div><p id="gmsg" aria-live="polite"></p><div id="opts"></div><div id="gbtn"><button id="gCode" class="q">Save code</button><button id="gGo" class="go">Go explore</button></div></div>
+</section>
+
+<style>
+#over{background:#0f1c4ccc;display:flex;overflow:auto;padding:16px;touch-action:pan-y}
+#card{margin:auto;width:min(720px,100%);background:#fff;border-radius:26px;padding:clamp(18px,4vw,34px);text-align:center;display:grid;gap:18px;justify-items:center}
+#card h1{font-size:clamp(38px,8vw,60px);color:var(--red)}#card h2{font-size:clamp(28px,5vw,38px)}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%}
+.part{flex:1 1 150px;max-width:210px;padding:12px;background:var(--deep);color:#fff;box-shadow:0 5px 0 #0b1f52;font-size:20px}.part svg{display:block;width:100%;height:clamp(120px,22vh,180px);overflow:visible;margin-bottom:6px}
+.dot{width:72px;height:72px;padding:0;border-radius:18px;box-shadow:inset 0 -10px 0 #0003}
+.code{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font:400 clamp(21px,4.5vw,30px)/1 "Lilita One",sans-serif;user-select:text;-webkit-user-select:text}.code span{background:var(--yel);padding:12px 14px;border-radius:10px}
+#w{font:900 24px Nunito,sans-serif;text-transform:uppercase;width:min(320px,100%);padding:12px;border:4px solid var(--ink);border-radius:14px;text-align:center;user-select:text;-webkit-user-select:text}
+.sug button{font-size:20px}.slot{outline:3px dashed #aab4cc;outline-offset:-3px;background:none!important;min-width:84px;min-height:46px}
+.link{background:none;box-shadow:none;font:700 16px Nunito,sans-serif;text-decoration:underline;min-height:44px}
+@media(orientation:landscape) and (max-height:500px){
+#card{padding:12px 18px;gap:9px}#card h1{font-size:30px}#card h2{font-size:26px}#card p{font-size:16px}#over{padding:8px}
+#gar{padding:8px;gap:8px}#gl{flex:.55;gap:6px}#gr{flex:1.45;padding:8px;gap:6px}#tabs button{font-size:16px;min-height:38px;padding:4px}#gmsg{font-size:14px;line-height:1.2}
+#opts{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#opts button{font-size:15px;padding:6px 4px}#opts small{font-size:13px;line-height:1.15}#opts em{font-size:14px;padding:3px 9px;margin-top:3px}#gbtn button{min-height:40px;font-size:18px;padding:6px 20px}
+#paint{gap:5px;padding:6px}#paint button{width:36px;min-height:36px}
+#work{padding:8px 12px}#ask{padding:8px;gap:8px}#keys{padding:6px 10px 10px}#keys button{height:54px;min-height:0}
+#hud{top:6px}#mini{top:58px;width:108px}#say{bottom:8px;padding:8px 14px;width:min(600px,calc(100% - 24px))}#say p{font-size:16px}#say button{min-height:42px;font-size:19px}
+}
+</style>
+<section id="over" class="screen"><div id="card"></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i), R=n=>Math.floor(Math.random()*n), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- drawing kit ---------- */
+const box=(x,y,w,h,c,s=0)=>{let o='';for(let i=0;i<s;i++)o+=`<rect x="${x+w*(i+.5)/s-8}" y="${y-7}" width="16" height="10" rx="3" fill="${c}"/><rect x="${x+w*(i+.5)/s-8}" y="${y-7}" width="16" height="3" rx="1.5" fill="#fff" opacity=".4"/>`;
+ return o+`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x}" y="${y+h*.78}" width="${w}" height="${h*.22}" rx="4" fill="#000" opacity=".2"/><rect x="${x+4}" y="${y+3}" width="${w-8}" height="4" rx="2" fill="#fff" opacity=".45"/>`};
+const cir=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, pth=(d,c,e='')=>`<path d="${d}" fill="${c}" ${e}/>`;
+const K='#2b3350',G='#a3aec2',Rd='#e5322d',Y='#ffc81f',B='#1877e0',W='#f4f6fb',C='var(--c)';
+
+const wheel=x=>cir(x,308,15,G)+cir(x,308,6,K);
+const claw=x=>pth(`M${x-15} 262q0-20 15-20t15 20l-8 8q0-16-7-16t-7 16z`,G);
+const eyes=(y,c='#9ff3ff',r=11)=>cir(131,y,r,c)+cir(169,y,r,c)+cir(134,y-2,4,K)+cir(172,y-2,4,K);
+const smile=(y,c='#9ff3ff')=>`<path d="M139 ${y}q11 7 22 0" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const TORSO=box(90,168,120,94,C,4)+`<rect x="110" y="188" width="80" height="50" rx="7" fill="${W}"/>`+cir(130,212,14,B)+`<path d="M130 212l8-8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`+cir(160,204,6,Rd)+cir(177,204,6,Y)+box(153,219,30,8,K);
+const hips=box(105,262,90,24,G), neck=box(135,150,30,20,G), shoulders=box(56,178,34,24,C)+box(210,178,34,24,C), leftArm=box(63,202,18,42,G)+claw(72), foreR=box(219,202,18,34,G);
+const big=x=>cir(x,300,34,K)+cir(x,300,20,Y)+[0,60,120].map(a=>`<rect x="${x-3}" y="282" width="6" height="36" fill="${K}" transform="rotate(${a} ${x} 300)"/>`).join('')+cir(x,300,7,Rd);
+const spr=x=>`<path d="M${x-14} 286l28 6-28 7 28 7-28 7 28 7" fill="none" stroke="${Y}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+const pad=x=>[0,45,90,135].map(a=>`<rect x="${x-6}" y="262" width="12" height="72" rx="3" fill="${Y}" transform="rotate(${a} ${x} 298)"/>`).join('')+cir(x,298,15,Rd)+cir(x,298,6,K);
+const tank=(x,c)=>box(x,136,32,82,c)+`<rect x="${x}" y="166" width="32" height="12" fill="#fff"/>`, noz=x=>pth(`M${x+6} 218h20l7 20H${x-1}z`,K);
+const bar='~'+box(40,190,220,16,K);
+/* every part has five pieces; a piece starting with ~ sits behind the body */
+const SLOTS=['Legs','Arms','Head','Back'], VB=['20 236 260 106','30 60 250 226','60 -14 180 190','0 88 300 164'];
+const P=[
+ [{k:'wheels',n:'Big wheels',d:'Super fast. Crunch over scrap.',p:['~'+box(60,292,180,14,K),hips,big(74),big(226),box(114,286,72,22,Rd)]},
+  {k:'treads',n:'Tank treads',d:'Push through snow and mud.',p:[hips,`<rect x="72" y="284" width="156" height="48" rx="23" fill="${K}"/><rect x="92" y="287" width="116" height="4" rx="2" fill="#fff" opacity=".4"/>`,wheel(100),wheel(150),wheel(200)]},
+  {k:'springs',n:'Spring legs',d:'Hop over rocks and mud.',p:[hips,spr(116),spr(184),box(88,318,54,16,Rd),box(158,318,54,16,Rd)]},
+  {k:'boat',n:'Paddle boat',d:'Splash across water.',p:[hips,pth('M58 282H242Q234 322 210 338H90Q66 322 58 282Z',B),box(46,274,208,14,W),pad(54),pad(246)]}],
+ [{k:'drill',n:'Drill arm',d:'Smash through rocks.',p:[shoulders,leftArm,foreR,box(208,234,40,24,Y),pth('M210 258H246L228 312Z',G)+`<path d="M214 268l28-4M218 282l20-4M223 296l11-3" stroke="${K}" stroke-width="5"/>`]},
+  {k:'grapple',n:'Grapple arm',d:'Swing across canyons.',p:[shoulders,leftArm,box(220,120,22,60,B),cir(231,176,16,K)+cir(231,176,7,G),`<rect x="228" y="92" width="6" height="30" fill="${K}"/>`+pth('M209 98q-4-28 22-30q26 2 22 30l-9 2q2-18-13-20q-15 2-13 20z',G)]},
+  {k:'hammer',n:'Hammer arm',d:'Bash blocks of ice.',p:[shoulders,leftArm,box(218,150,20,34,G),`<rect x="222" y="96" width="12" height="60" rx="4" fill="#b9793b"/>`,box(194,68,70,36,Rd)+box(254,64,14,44,K)]},
+  {k:'magnet',n:'Magnet arm',d:'Pull scrap out of the way.',p:[shoulders,leftArm,foreR,`<path d="M210 286V262a18 18 0 0 1 36 0V286" fill="none" stroke="${Rd}" stroke-width="15"/>`,`<path d="M210 278v12M246 278v12" stroke="#fff" stroke-width="15"/>`+`<path d="M206 304l6 8M228 304v10M250 304l-6 8" stroke="${Y}" stroke-width="5" stroke-linecap="round"/>`]}],
+ [{k:'lamp',n:'Headlamp head',d:'Light up dark caves.',p:[neck,box(96,82,108,70,C,4),`<rect x="108" y="98" width="84" height="38" rx="12" fill="${K}"/>`+eyes(114)+smile(128),box(86,102,10,28,Y)+box(204,102,10,28,Y),box(134,64,32,18,G)+cir(150,50,24,Y)+cir(150,50,16,'#fffbe0')+`<path d="M114 50H102M186 50h12M126 26l-8-8M174 26l8-8" stroke="${Y}" stroke-width="7" stroke-linecap="round"/>`]},
+  {k:'heat',n:'Heat-ray head',d:'Melt blocks of ice.',p:[neck,pth('M94 152V118a56 52 0 0 1 112 0V152Z',C)+`<path d="M106 112a44 40 0 0 1 30-34" stroke="#fff" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>`,`<rect x="98" y="102" width="104" height="26" rx="13" fill="${K}"/>`+eyes(115,'#ff7a3c',10),pth('M100 88L78 54l36 18z',Rd)+pth('M200 88L222 54l-36 18z',Rd),smile(138,'#fff')+pth('M150 62q-22-22 0-50q4 14 14 20q8 16-14 30z','#ff8a1f')+pth('M150 58q-9-10 0-22q9 12 0 22z',Y)]},
+  {k:'radar',n:'Radar head',d:'Find buried gems.',p:[neck,box(90,76,120,76,C),`<rect x="102" y="88" width="96" height="50" rx="8" fill="#0d3b2a"/>`+eyes(108,'#6bffb0')+smile(126,'#6bffb0'),`<rect x="146" y="44" width="8" height="34" fill="${G}"/>`+box(134,68,32,10,K),pth('M106 14Q118 58 166 54Z',W)+`<path d="M136 34L156 12" stroke="${K}" stroke-width="5"/>`+cir(158,10,7,Rd)]},
+  {k:'prop',n:'Propeller head',d:'Fly over canyons.',p:[neck,cir(150,108,50,C)+`<path d="M112 92a40 40 0 0 1 24-24" stroke="#fff" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>`,cir(150,114,34,K)+eyes(108,'#9ff3ff',10)+smile(126),pth('M106 82a50 44 0 0 1 88 0Z',Y)+`<path d="M150 48V20" stroke="${K}" stroke-width="7"/>`,`<ellipse cx="116" cy="22" rx="34" ry="9" fill="${Rd}"/><ellipse cx="184" cy="22" rx="34" ry="9" fill="${B}"/>`+cir(150,22,9,Y)]}],
+ [{k:'jet',n:'Jetpack',d:'Fly over water and canyons.',p:[bar,'~'+tank(20,Rd),'~'+tank(248,Rd),'~'+pth('M20 138q0-28 16-34q16 6 16 34z',Y)+pth('M248 138q0-28 16-34q16 6 16 34z',Y),'~'+noz(20)+noz(248)]},
+  {k:'glow',n:'Glow pack',d:'Light up dark caves.',p:[bar,'~'+box(24,202,34,20,K)+box(242,202,34,20,K),'~'+`<rect x="24" y="120" width="34" height="84" rx="17" fill="#6bffb0"/><rect x="32" y="132" width="7" height="54" rx="3" fill="#fff"/>`,'~'+`<rect x="242" y="120" width="34" height="84" rx="17" fill="#6bffb0"/><rect x="250" y="132" width="7" height="54" rx="3" fill="#fff"/>`,'~'+box(22,108,38,14,Y)+box(240,108,38,14,Y)]},
+  {k:'blower',n:'Snow blower',d:'Whoosh through deep snow.',p:[bar,'~'+box(18,150,42,64,B),'~'+box(24,112,18,40,G)+pth('M8 100h50l-14 22H22z',Y),'~'+cir(262,176,36,K)+cir(262,176,28,W),'~'+[0,60,120].map(a=>`<ellipse cx="262" cy="176" rx="7" ry="26" fill="${B}" transform="rotate(${a} 262 176)"/>`).join('')+cir(262,176,8,Rd)]}]];
+const COL=['#e5322d','#1877e0','#ff8a1f','#2aa84a','#8a4be0','#ff5d9e','#e8b008','url(#rb)'], CN=['Red','Blue','Orange','Green','Purple','Pink','Gold','Rainbow'], NAMES=['Pip','Dot','Nib','Zuzu','Tock','Bibi','Moss','Fizz'];
+/* free starter parts, used while a slot has no upgrade: they drive on easy ground and do nothing special */
+const STARTER=[box(110,262,80,20,G)+box(98,280,104,16,K)+[112,188].map(x=>cir(x,308,20,K)+cir(x,308,9,G)).join(''),shoulders+leftArm+box(219,202,18,42,G)+claw(228),neck+box(100,86,100,66,C,3)+`<rect x="112" y="100" width="76" height="36" rx="12" fill="${K}"/>`+eyes(114,'#9ff3ff',10)+smile(127)];
+/* eq = part index+1 per slot (0 = starter part); work={slot,id,done} shows a part being built */
+function robot({col,eq,work,last}){let back='',front='';const add=(s,c='')=>{const b=s[0]==='~';if(b)s=s.slice(1);s=`<g class="${c}">${s}</g>`;b?back+=s:front+=s};
+ const slot=k=>{if(work&&work.slot===k)P[k][work.id-1].p.forEach((s,i)=>add(s,i>=work.done?'ghost':i===last?'snap':''));else if(eq[k])P[k][eq[k]-1].p.forEach(s=>add(s));else if(k<3)add(STARTER[k])};
+ slot(3);slot(0);front+=TORSO;slot(1);slot(2);return `<g style="--c:${COL[col]}">${back}${front}</g>`}
+const svg=(g,vb='-10 -20 320 362')=>`<svg viewBox="${vb}" aria-hidden="true">${g}</svg>`;
+const tiny=i=>{const c=COL[(i+1)%6];return `<g>${box(-22,-14,44,14,K)}${box(-20,-46,40,34,c,2)}<rect x="-14" y="-39" width="28" height="15" rx="6" fill="#1d2340"/>${cir(-6,-31,4,'#9ff3ff')}${cir(6,-31,4,'#9ff3ff')}<path d="M0-52v-14" stroke="#2b3350" stroke-width="3"/>${cir(0,-68,5,Y)}</g>`};
+document.head.insertAdjacentHTML('beforeend','<style>.ghost{opacity:.25}.snap{animation:snap .4s cubic-bezier(.4,0,.5,1.5)}@keyframes snap{from{transform:translateY(-70px);opacity:.3}}.cheer>g{animation:cheer .5s 3;transform-box:fill-box;transform-origin:50% 100%}@keyframes cheer{50%{transform:translateY(-22px) rotate(4deg)}}</style>');
+
+/* ---------- sound ---------- */
+let ac,sound=true;
+const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}};
+addEventListener('pointerdown',wake,true);addEventListener('click',wake,true);
+const note=(f,t=0,d=.12,type='square',v=.05,to)=>{if(!sound||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0005,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)};
+const sfx={key:()=>note(520,0,.05,'triangle',.06),snap:()=>{note(180,0,.06,'square',.09,90);note(660,.06,.1,'triangle',.1);note(880,.13,.14,'triangle',.1)},oops:()=>note(300,0,.25,'triangle',.08,210),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>note(f,i*.11,.2,'triangle',.1)),roll:()=>note(90,0,.5,'sawtooth',.025,150),toy:()=>{note(700,0,.12,'sine',.08,1200);note(900,.12,.15,'sine',.08,600)}};
+
+
+sfx.crunch=()=>{note(140,0,.15,'sawtooth',.07,50);note(90,.08,.2,'square',.05,40)};sfx.gem=()=>[988,1319,1760].forEach((f,i)=>note(f,i*.07,.15,'triangle',.09));
+
+/* ---------- facts: keyed small x big; score 0 easy .. 4 needs practice ---------- */
+const PAIRS=[];for(let a=2;a<=10;a++)for(let b=a;b<=10;b++)PAIRS.push([a,b]); // 45 facts; order is part of the save code
+const key=(a,b)=>a<b?a+'x'+b:b+'x'+a;
+let S;
+
+const START=18; // tiles of driving in the starting battery; a full battery is 60
+const fresh=()=>({col:1,got:[0,0,0,0],own:[0,0,0,0],eq:[0,0,0,0],bots:0,gems:0,bat:START,score:{},seen:{},turn:0,times:[]});
+const practice=()=>PAIRS.map((p,i)=>[i,S.score[key(...p)]||0]).filter(p=>p[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>p[0]);
+function pick(n){
+ const out=[],has=new Set(),put=p=>{const k=key(...p);if(!has.has(k)){has.add(k);out.push(p)}};
+ const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+ const sc=p=>S.score[key(...p)]||0, slow=n>6?3:2;
+ mix(PAIRS.filter(p=>sc(p)>=2)).sort((a,b)=>(S.seen[key(...a)]||0)-(S.seen[key(...b)]||0)).slice(0,slow).forEach(put);
+ mix(PAIRS.filter(p=>sc(p)===1)).slice(0,1).forEach(put);
+ const pool=PAIRS.filter(p=>sc(p)===0);
+ mix(pool).sort((a,b)=>(S.seen[key(...a)]||0)-(S.seen[key(...b)]||0)).forEach(p=>{if(out.length<n)put(p)});
+ mix(PAIRS).forEach(p=>{if(out.length<n)put(p)});
+ const m=mix(out); const e=m.findIndex(p=>sc(p)===0); if(e>0)[m[0],m[e]]=[m[e],m[0]]; // start with a friendly one
+ return m.map(p=>Math.random()<.5?p:[p[1],p[0]])}
+function grade(f,ms,miss){ // one long pause only nudges the score; two are needed before a fact counts as "practice"
+ const k=key(...f),v=S.score[k]||0;S.seen[k]=++S.turn;
+ if(miss)S.score[k]=Math.min(4,v+2);
+ else if(ms!=null&&ms<30000){const t=[...S.times].sort((a,b)=>a-b),mid=t[t.length>>1],lim=t.length<6?5000:Math.min(9000,Math.max(3500,mid*1.7));
+  S.score[k]=ms>lim?Math.min(4,v+1):Math.max(0,v-1);S.times.push(ms);if(S.times.length>40)S.times.shift()}}
+
+
+
+/* ---------- save code: 6 words. NEVER reorder, remove or add words, or old codes stop working ---------- */
+const WORDS=[...new Set(`acorn actor adventure airplane alarm album alien alligator almond alphabet amber anchor angle animal ankle answer ant antenna apple apricot apron aquarium arcade arch arctic armor arrow artist asteroid astronaut atlas atom attic autumn avocado axle
+baboon backpack badge badger bagel bakery balcony ball balloon bamboo banana band banjo banner barn barrel basket bat battery beach beacon bead beak bean bear beaver bee beetle bell belt bench berry bicycle bike binder bird biscuit bison blanket blender blizzard block blossom blue blueberry board boat bolt bone book boomerang boot bottle boulder bounce bowl box bracelet brain branch brave bread breeze brick bridge broccoli bronze broom brush bubble bucket buffalo bugle bulldozer bumper bunny burger burrito bus butter butterfly button buzz
+cabin cable cactus cake calendar camel camera camp canal candle candy canoe canvas canyon cape captain car caramel caravan cardboard cargo carnival carpet carrot cart castle cat catapult caterpillar cave celery cello cement chain chair chalk champion cheese cheetah cherry chess chicken chimney chipmunk chocolate circle circus city clam clarinet clay cliff clock cloud clover coach coast cobra cocoa coconut coin comet comic compass computer cookie copper coral corn cotton cougar cowboy coyote crab cracker crane crater crayon cricket crocodile crown crystal cube cupcake curtain cushion cyclone cymbal
+daisy dancer dandelion dash daylight deer desert desk detective diamond diary dinner dinosaur diver dock dog doll dolphin domino donkey donut door dragon dragonfly drawer drill drum duck dumpling dune dust
+eagle earth echo eclipse eel egg elbow elephant elevator elf elk emerald engine envelope eraser explorer
+fabric factory falcon farm feather fence fern ferry fiddle finch firefly fireworks fish flag flamingo flashlight flipper flower flute fog forest fork fort fossil fountain fox freckle freezer friend frog frost fudge funnel
+gadget galaxy garage garden garlic gate gear gecko geyser giant ginger giraffe glacier glider glitter globe glove glue goat goblin goggles gold goose gorilla grape grass gravity green grill guitar gull gumball
+hammer hammock hamster harbor harp hat hawk hazelnut hedge hedgehog helicopter helmet heron hill hippo hockey honey hoop horizon horn horse hotel hummingbird hurricane husky
+iceberg icicle igloo iguana indigo ink insect iron island ivy
+jacket jaguar jam jar jelly jellyfish jet jewel jigsaw joke journal juggler juice jungle jupiter
+kangaroo kayak kazoo kernel ketchup kettle keyboard king kitchen kite kitten kiwi knight koala
+ladder ladybug lagoon lake lamp lantern laser lasso lava leaf lemon lemonade leopard letter lettuce library lightning lily lime lion lizard llama lobster locket lollipop lunch lynx
+machine magic magnet mango mammoth map maple marble market marsh marshmallow mask meadow melon mermaid meteor microscope milk mint mirror mitten monkey monster moon moose morning mosaic moss moth motor mountain mouse muffin museum mushroom music mustard
+napkin narwhal navy nebula necklace needle nest nickel night ninja noodle north notebook nugget nutmeg
+oasis oatmeal ocean octopus olive onion opal orange orbit orchard orchestra origami ostrich otter oven owl oyster
+paddle paint palace palm pancake panda panther paper parachute parade park parrot pasta path pattern peach peacock peanut pear pebble pelican pencil penguin pepper piano pickle picnic pigeon pillow pilot pinecone pineapple pink pirate pizza planet plate platypus plum pocket pogo polar pond pony popcorn porcupine potato pretzel prince prism propeller puddle pudding puffin pulley pumpkin puppet puppy purple puzzle pyramid
+quail quartz queen quest quilt quiver
+rabbit raccoon race radar radio radish raft rain rainbow raisin ranch raven recipe red reef reindeer rhino ribbon riddle ring river road robin robot rocket roller roof rope rose ruby ruler
+saddle sailor salad salmon sandal sandcastle sandwich sapphire satellite saturn saucer sausage scarf school scooter scorpion scout seahorse seal seashell seed shadow shark sheep shell shield ship shovel shuttle silver singer skate sketch ski skunk sky sled sleigh slide sloth smile smoothie snail sneaker snow snowball snowflake snowman soap soccer sock sofa soup space spaceship spark sparrow spice spider spinach spiral sponge spoon spring sprout squid squirrel stadium star starfish station statue stone storm story strawberry stream submarine sugar suitcase summer sun sunflower surf swan sweater swing sword syrup
+table taco tadpole tambourine tangerine target taxi teacup teapot telescope temple tennis tent theater thimble thunder ticket tiger toad toast toaster tomato toolbox tornado tortoise toucan tower tractor traffic trail train trampoline treasure treehouse triangle tricycle trombone trophy truck trumpet tuba tugboat tulip tundra tunnel turbo turkey turnip turquoise turtle tuxedo twig twister
+ukulele umbrella unicorn unicycle universe
+vacuum valley van vanilla velvet village vine violet violin volcano voyage
+waffle wagon walnut walrus wand water waterfall watermelon wave weasel whale wheat wheel whisker whistle willow wind windmill window winter wizard wolf wombat wonder wood woodpecker workshop
+yacht yak yarn yellow yeti yogurt zebra zeppelin zigzag zipper zoo zoom`.split(/\s+/))];
+
+const CODES=false; // save codes are switched off for now: set to true to bring every code button and screen back
+const LEN=6,N=BigInt(WORDS.length),MOD=N**6n;
+const gcd=(a,b)=>b?gcd(b,a%b):a; let MUL=61803398875n;while(gcd(MUL,MOD)!==1n)MUL+=2n;
+const inv=(a,m)=>{let[r,s,x,y]=[a,m,1n,0n];while(s){const q=r/s;[r,s,x,y]=[s,r-q*s,y,x-q*y]}return(x%m+m)%m}, ADD=271828182845n;
+const ch=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return n<k?0:Math.round(r)};
+
+const OFF=[0];for(let k=0;k<=4;k++)OFF.push(OFF[k]+ch(45,k)); const SETS=OFF[5];
+const KIT=n=>{const o=['0,0'];for(let m=1;m<1<<n;m++)for(let e=0;e<n;e++)if(m>>e&1)o.push(m+','+(e+1));return o},K4=KIT(4),K3=KIT(3); // owned parts + the one being worn
+function encode(){
+ const c=practice().slice(0,4).sort((a,b)=>a-b);let rank=OFF[c.length];c.forEach((v,i)=>rank+=ch(v,i+1));
+ let st=0n;[...S.own.map((o,k)=>[(k<3?K4:K3).indexOf(o+','+S.eq[k]),k<3?33:13]),[S.col,8],[S.bots,256],[S.gems,64],[rank,SETS]].forEach(([v,m])=>st=st*BigInt(m)+BigInt(v));
+ let v=(st*MUL+ADD)%MOD;return Array.from({length:LEN},()=>{const w=WORDS[Number(v%N)];v/=N;return w})}
+function decode(ws){
+ let v=0n;for(let i=LEN-1;i>=0;i--){const j=WORDS.indexOf(ws[i]);if(j<0)return null;v=v*N+BigInt(j)}
+ v=((v-ADD)%MOD+MOD)%MOD*inv(MUL,MOD)%MOD;const take=m=>{const r=Number(v%BigInt(m));v/=BigInt(m);return r};
+ let rank=take(SETS);const gems=take(64),bots=take(256),col=take(8),b=take(13),h=take(33),a=take(33),l=take(33);if(v)return null;
+ const s=fresh();[K4[l],K4[a],K4[h],K3[b]].forEach((t,k)=>{const[o,e]=t.split(',').map(Number);s.own[k]=o;s.eq[k]=e});
+ let k=0;while(rank>=OFF[k+1])k++;rank-=OFF[k];
+ for(let c=44;k>0;c--)if(ch(c,k)<=rank){rank-=ch(c,k);s.score[key(...PAIRS[c])]=2;k--}
+ s.got=[...s.own];return Object.assign(s,{col,bots,gems})}
+
+/* ---------- the world: one letter per tile ----------
+ . grass  = road  h sand  n snow  m mud  ~ water  c canyon  k dark cave  o rock  i ice  j scrap  T tree  # mountain  S signpost */
+const M=[
+'########################',
+'#nnnnnin##kkkkk##hhchhh#',
+'#nnnnnni##kkkkk##hhchhh#',
+'#nnnnnnn##kkkkk##hhcccc#',
+'#nTnnTnnT##kkk##ThShhhh#',
+'#..TTS...T..=..T..hhhoh#',
+'#TT......T.S=......hooo#',
+'#mmmTS......=.....Shoho#',
+'#mmmm===============hoh#',
+'#mmmm..T....=.S..T..hhh#',
+'#mmmT.......=......Sjjj#',
+'#mmT........=....T.jjjj#',
+'#TT..~~~~~~S=.~~~..jjjj#',
+'#...~~~~~~~~~~~~~~~.jjj#',
+'#.T.~~~..~~~~~ooo~~.T..#',
+'#....~~..~~~~~o.o~~....#',
+'########################'];
+const MW=24,MH=17,HOME=[12,8];
+const BOT=[[9,7],[12,1],[22,1],[1,10],[21,12],[2,1],[15,15],[7,1]]; // order is part of the save code
+const GEM=[[21,7,0],[7,10,1],[8,15,0],[10,1,0],[17,2,1],[20,1,0]]; // third number 1 = buried, needs radar
+/* upgrade parts lying in the world: name, x, y. No area holds the only key to itself.
+   open ground -> cave, scrap, mud, rocks -> canyon, lake, snow -> the rest */
+const LOOT=[['lamp',16,6],['wheels',6,10],['springs',17,12], // open ground
+ ['drill',14,3],['grapple',10,3], // cave
+ ['boat',21,13],['blower',22,10], // scrap heap
+ ['treads',3,9],['magnet',1,7], // swamp
+ ['jet',20,2],['heat',22,2], // across the canyon
+ ['radar',7,14],['prop',8,14], // lake island
+ ['hammer',1,3],['glow',6,3]] // snow
+ .map(([k,x,y])=>{const a=P.findIndex(l=>l.some(q=>q.k===k)),i=P[a].findIndex(q=>q.k===k);return{k,x,y,a,i,part:P[a][i]}});
+const has1=(arr,l)=>arr[l.a]>>l.i&1;
+const CAMP=[14,9,3,3],CREW=[[15,9],[16,9],[14,10],[15,10],[16,10],[14,11],[15,11],[16,11]]; // where rescued robots wait, one spot each
+const NEED={'~':['boat','jet'],m:['treads','springs'],o:['drill','springs'],c:['grapple','prop','jet'],i:['heat','hammer'],n:['treads','blower'],k:['lamp','glow'],j:['magnet','wheels']};
+const RIDDLE={'~':'Splash! This water is deep. What could float or fly across?',m:'Squelch! This mud is sticky. What could push or hop through?',o:'Big rocks! What could smash them or jump over?',c:'Whoa, a canyon! What could swing or fly across?',i:'Solid ice! What could melt it or bash it?',n:'The snow is so deep! What could push or blow through?',k:'It is too dark in here! What could light it up?',j:'A big pile of scrap! What could pull it away or roll over it?'};
+/* signposts: tile, where the robot stops to read it, two words, arrow angle, message */
+const SIGNS=[[14, 9, 14, 8, "Robot", "camp", 90, "The sign says: \"Robot camp! Every tiny robot you rescue waits here.\""],
+ [11, 12, 12, 12, "Lake", "crossing", 90, "The sign says: \"Robots CAN cross this lake! You just need the right part.\""],
+ [5, 5, 5, 6, "Snow", "trail", -90, "The sign says: \"Deep snow ahead. Robots with the right part can get through!\""],
+ [11, 6, 12, 6, "Cave", "tours", -90, "The sign says: \"Dark cave! Bring a light and come on in.\""],
+ [5, 7, 5, 8, "Swamp", "path", 180, "The sign says: \"Sticky mud! Robots with the right legs can get through.\""],
+ [18, 4, 17, 4, "Canyon", "crossing", -90, "The sign says: \"Robots CAN get across this canyon! You just need the right part.\""],
+ [18, 7, 18, 8, "Rocky", "road", 0, "The sign says: \"Rocks ahead! Go through them or over them.\""],
+ [19, 10, 19, 9, "Scrap", "heap", 0, "The sign says: \"Something is hiding in this scrap. The right part will get you in!\""]];
+const at=(x,y)=>M[y]?.[x]||'#', id=(x,y)=>y*MW+x, wall=t=>t==='#'||t==='T'||t==='S';
+let gone=new Set(),hx=12,hy=8,safe=[12,8],goal=null,moving=false,T=80;
+const has=k=>P.some((sl,i)=>S.eq[i]&&sl[S.eq[i]-1].k===k);
+const ok=(x,y,h=has)=>{const t=at(x,y);return!wall(t)&&(gone.has(id(x,y))||!NEED[t]||NEED[t].some(h))};
+function route(sx,sy,tx,ty){ // cheapest path; blocked tiles cost a lot so the robot drives up to the first obstacle
+ const D=new Float64Array(MW*MH).fill(1e9),F=new Int32Array(MW*MH).fill(-1),Q=new Set([id(sx,sy)]);D[id(sx,sy)]=0;
+ while(Q.size){let u=-1;for(const q of Q)if(u<0||D[q]<D[u])u=q;Q.delete(u);if(u===id(tx,ty))break;const x=u%MW,y=(u-x)/MW;
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const p=x+a,q=y+b;if(wall(at(p,q)))continue;const v=id(p,q),d=D[u]+(ok(p,q)?at(p,q)==='='?.9:NEED[at(p,q)]?1.2:1:1000);if(d<D[v]){D[v]=d;F[v]=u;Q.add(v)}}}
+ const out=[];let v=id(tx,ty);if(F[v]<0)return out;while(v!==id(sx,sy)){out.unshift([v%MW,Math.floor(v/MW)]);v=F[v]}return out}
+
+/* ---------- auto-save: kept in this browser only. Keep the key and the shape of the data the same so old saves still load ---------- */
+const SAVE='robot-rescue-workshop-save-1';
+function save(){if(!S?.on)return;try{localStorage.setItem(SAVE,JSON.stringify({S,gone:[...gone],safe}))}catch(e){}} // private browsing or full storage: just play on
+function load(){try{const d=JSON.parse(localStorage.getItem(SAVE)),f=fresh();if(!d?.S?.on||!['got','own','eq'].every(k=>Array.isArray(d.S[k])&&d.S[k].length===4)||!Array.isArray(d.gone)||!Array.isArray(d.safe))return null;if(wall(at(...d.safe)))d.safe=[...HOME];d.S={...f,...d.S};return d}catch(e){return null}}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+
+/* ---------- drawing the world ---------- */
+const FLOOR={'=':'#d8d3c4',h:'#f7cb52',n:'#f1f8ff',m:'#8d5b35','~':'#2587ee',c:'#54201f',k:'#6a5f8c',j:'#c0a98a','#':'#8790aa'};
+const under=(x,y)=>{const t=at(x,y);return t==='o'?(x>17?'h':'.'):t==='i'?'n':t==='S'?(y===4?'h':'.'):t==='T'?(y<5&&x<9?'n':'.'):t};
+function ground(){
+ const each=f=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)f(x,y,x*100,y*100)};
+ const area=ts=>{let d='';each((x,y,a,b)=>{if(ts.includes(under(x,y)))d+=`M${a} ${b}h100v100h-100z`});return d};
+ const lay=(t,edge,w=22)=>{const d=area(t);return `<path d="${d}" fill="${edge}" stroke="${edge}" stroke-width="${w}" stroke-linejoin="round"/><path d="${d}" fill="${FLOOR[t]}" stroke="${FLOOR[t]}" stroke-width="3" stroke-linejoin="round"/>`};
+ let o=`<defs><pattern id="st" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="27" r="13" fill="#000" opacity=".10"/><circle cx="25" cy="24" r="13" fill="#fff" opacity=".13"/></pattern></defs><rect width="2400" height="1700" fill="#62bb58"/>`;
+ o+=lay('h','#e3ad34')+lay('n','#c4dcf2')+lay('j','#a08863')+lay('m','#6d4224')+lay('=','#b9b29d',12)+lay('k','#453c63');
+ o+=`<rect width="2400" height="1700" fill="url(#st)"/>`+lay('~','#f7dd92',34)+lay('c','#a5462f',26);
+ each((x,y,a,b)=>{const t=at(x,y),r=(x*7+y*13)%5;
+  if(t==='~'&&r<2)o+=`<path d="M${a+20} ${b+45+r*20}q14-14 28 0t28 0" fill="none" stroke="#9fd6ff" stroke-width="7" stroke-linecap="round"/>`;
+  if(t==='c')o+=`<path d="M${a+20} ${b+30}l18 24-10 26M${a+66} ${b+20}l-8 30 14 28" fill="none" stroke="#7d3228" stroke-width="6"/>`;
+  if(t==='m'&&r<3)o+=`<ellipse cx="${a+50}" cy="${b+56}" rx="${24+r*5}" ry="13" fill="#6d4224"/><circle cx="${a+42}" cy="${b+50}" r="5" fill="#b98556"/>`;
+  if(t==='.'&&r===1)o+=[0,72,144,216,288].map(q=>`<circle cx="${a+50}" cy="${b+42}" r="6" fill="${x%2?'#fff':'#ff8fbd'}" transform="rotate(${q} ${a+50} ${b+50})"/>`).join('')+`<circle cx="${a+50}" cy="${b+50}" r="5" fill="#ffc81f"/>`;
+  if(t==='h'&&(x*5+y*3)%11===0)o+=`<rect x="${a+42}" y="${b+18}" width="18" height="64" rx="9" fill="#2c9a4b"/><path d="M${a+44} ${b+56}h-16v-20M${a+58} ${b+48}h16v-18" fill="none" stroke="#2c9a4b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(t==='#')o+=`<rect x="${a+2}" y="${b+2}" width="96" height="96" rx="12" fill="#6d7590"/><rect x="${a+2}" y="${b+2}" width="96" height="78" rx="12" fill="${r%2?'#9aa3bb':'#8d96b0'}"/>`+[[28,24],[72,24],[28,58],[72,58]].map(([p,q])=>`<circle cx="${a+p}" cy="${b+q+3}" r="13" fill="#6d7590"/><circle cx="${a+p}" cy="${b+q}" r="13" fill="#b3bbce"/>`).join('');
+  if(t==='T'){const s=y<5&&x<9;o+=`<ellipse cx="${a+54}" cy="${b+84}" rx="36" ry="12" fill="#000" opacity=".2"/><rect x="${a+41}" y="${b+62}" width="18" height="26" fill="#8a5a2b"/><circle cx="${a+50}" cy="${b+40}" r="38" fill="#1f7f3d"/><circle cx="${a+46}" cy="${b+34}" r="30" fill="${s?'#eaf4ff':'#35a24f'}"/><circle cx="${a+40}" cy="${b+26}" r="9" fill="#fff" opacity=".35"/>`}});
+ {const[x,y,w,h]=CAMP.map(v=>v*100);o+=`<rect x="${x+3}" y="${y+5}" width="${w-6}" height="${h-6}" rx="24" fill="#5a3fa8"/><rect x="${x+3}" y="${y}" width="${w-6}" height="${h-8}" rx="24" fill="#b9a4f2" stroke="#7a5cd0" stroke-width="9"/>`+CREW.map(([p,q])=>`<ellipse cx="${p*100+50}" cy="${q*100+80}" rx="32" ry="11" fill="#fff" opacity=".55"/>`).join('')}
+ SIGNS.forEach(([x,y,,,a,b,deg])=>o+=`<g transform="translate(${x*100} ${y*100})"><ellipse cx="54" cy="94" rx="30" ry="8" opacity=".22"/><rect x="43" y="40" width="14" height="54" fill="#7a4a1f"/><rect x="-6" y="-22" width="112" height="92" rx="10" fill="#8a5a2b"/><rect x="-6" y="-22" width="112" height="84" rx="10" fill="#fff1c4" stroke="#8a5a2b" stroke-width="6"/><g font-family="Lilita One,sans-serif" font-size="24" text-anchor="middle" fill="#1d2340"><text x="50" y="6">${a}</text><text x="50" y="29">${b}</text></g><path d="M-20-5H2V-14L20 0 2 14V5H-20Z" fill="#e5322d" transform="translate(50 46) rotate(${deg}) scale(${deg%180?.7:1})"/></g>`);
+ $('ground').setAttribute('viewBox','0 0 2400 1700');$('ground').innerHTML=o;
+ $('dark').setAttribute('viewBox','1000 100 500 400');$('dark').innerHTML=`<path d="${area('k')}" fill="#120c26" stroke="#120c26" stroke-width="8" stroke-linejoin="round"/>`+BOT.slice(1,2).map(([x,y])=>`<circle cx="${x*100+40}" cy="${y*100+56}" r="7" fill="#fff"/><circle cx="${x*100+62}" cy="${y*100+56}" r="7" fill="#fff"/>`).join('')}
+const ROCK=svg(`<ellipse cx="52" cy="84" rx="42" ry="12" opacity=".22"/>${pth('M10 78Q6 40 34 22Q66 8 84 34Q100 60 90 80Q50 96 10 78Z','#8c6a5a')}${pth('M20 60Q20 36 40 28Q62 20 72 36Q50 38 42 58Q34 68 20 60Z','#b8907b')}`,'0 0 100 100'),
+ ICE=svg(`<ellipse cx="52" cy="88" rx="44" ry="10" opacity=".18"/><rect x="8" y="10" width="84" height="78" rx="12" fill="#6cc4f5"/><rect x="8" y="10" width="84" height="56" rx="12" fill="#b9ecff"/><path d="M22 50L46 20M40 54l14-18" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`,'0 0 100 100'),
+ SCRAP=r=>svg(`<ellipse cx="50" cy="84" rx="42" ry="10" opacity=".2"/>`+[box(12,54,46,28,G,2)+cir(68,62,20,K)+cir(68,62,8,Y),box(40,50,46,32,Rd,2)+`<path d="M12 76L44 30" stroke="${G}" stroke-width="11" stroke-linecap="round"/>`,cir(34,60,22,B)+cir(34,60,8,W)+box(50,44,38,38,Y,2)][r],'0 0 100 100'),
+ GEMS=svg(`<ellipse cx="50" cy="88" rx="26" ry="7" opacity=".2"/>${pth('M26 34L38 18H62L74 34L50 78Z','#e44bd0')}${pth('M26 34H74L50 78Z','#c22fb0')}${pth('M38 18L50 34L62 18Z','#ffb8f3')}${pth('M38 34H62L50 78Z','#f07be0')}`,'0 0 100 100');
+function items(){
+ const o=[];const put=(x,y,h,c='',e='')=>o.push(`<div class="it" ${e} style="left:calc(var(--t)*${x});top:calc(var(--t)*${y})"><div class="${c}">${h}</div></div>`);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);if('oij'.includes(t)&&!gone.has(id(x,y))&&!LOOT.some(l=>l.x===x&&l.y===y))put(x,y,t==='o'?ROCK:t==='i'?ICE:SCRAP((x+y*2)%3),'',`id="o${id(x,y)}"`)}
+ LOOT.forEach(l=>{if(!has1(S.got,l))put(l.x,l.y,`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="56" fill="#fff" opacity=".45"/><circle cx="50" cy="50" r="46" fill="#ffe27a" stroke="#fff" stroke-width="6"/><svg x="8" y="10" width="84" height="80" viewBox="${VB[l.a]}"><g style="--c:${COL[S.col]}">${l.part.p.map(q=>q.replace('~','')).join('')}</g></svg></svg>`,'bob')});
+ GEM.forEach(([x,y,b],i)=>{if(!(S.gems>>i&1)&&(!b||has('radar')))put(x,y,GEMS,'bob')});
+ BOT.forEach(([x,y],i)=>{if(S.bots>>i&1)put(...CREW[i],svg(tiny(i),'-50 -84 100 100'),'',`id="c${i}"`);else{put(x,y,svg(tiny(i),'-50 -84 100 100'),'bob');put(...CREW[i],svg(tiny(i),'-50 -84 100 100'),'empty')}});
+ $('items').innerHTML=o.join('');$('dark').style.opacity=NEED.k.some(has)?0:.95}
+function place(x,y,lift=0){hx=x;hy=y;const w=$('map').clientWidth,h=$('map').clientHeight,cx=(x+.5)*T,cy=(y+.5)*T,f=(c,v,m,a=0,b=0)=>m+a+b<=v?(v-m)/2:Math.min(a,Math.max(v-m-b,v/2-c)); // a, b: room for the buttons and the message
+ $('hero').style.transform=`translate(${cx-T*.675}px,${cy-T*1.18-lift*T}px)`;$('world').style.transform=`translate(${f(cx,w,MW*T)}px,${f(cy,h,MH*T,h<500?56:w<560?116:72,h<500?64:96)}px)`}
+const hero=fly=>{$('hero').innerHTML=svg(`<ellipse cx="150" cy="332" rx="100" ry="14" opacity=".22"/>`+(fly&&has('jet')?pth('M22 236h28l-14 62z','#ff8a1f')+pth('M250 236h28l-14 62z','#ff8a1f')+pth('M29 236h14l-7 34z',Y)+pth('M257 236h14l-7 34z',Y):'')+robot(S))};
+function mini(){const c=$('mini'),g=c.getContext('2d');c.width=MW*6;c.height=MH*6;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=at(x,y);g.fillStyle=x>=14&&x<17&&y>=9&&y<12?'#b9a4f2':t==='T'?'#2c8a45':t==='S'?'#fff1c4':t==='o'&&!gone.has(id(x,y))?'#8c6a5a':FLOOR[under(x,y)]||'#62bb58';if(t==='k')g.fillStyle='#2a2145';g.fillRect(x*6,y*6,6,6)}
+ g.fillStyle='#fff';g.fillRect(Math.round(hx)*6-2,Math.round(hy)*6-2,10,10);g.fillStyle='#e5322d';g.fillRect(Math.round(hx)*6,Math.round(hy)*6,6,6)}
+const nParts=()=>LOOT.filter(l=>has1(S.got,l)).length;
+const bits=n=>n.toString(2).replace(/0/g,'').length;
+function hud(){$('bShop').classList.toggle('new',S.got.some((g,i)=>g&~S.own[i])); // red dot: a found part is waiting to be built
+ const n=Math.ceil(S.bat/6);$('cells').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');$('cells').className=n<3?'low':'';$('count').textContent=`Robots ${bits(S.bots)}/8 · Parts ${nParts()}/15 · Gems ${bits(S.gems)}/6`}
+const say=(t,b,fn)=>{$('say').hidden=!t;$('sayT').textContent=t||'';$('sayB').hidden=!b;$('sayB').textContent=b||'';$('sayB').onclick=e=>{e.stopPropagation();fn()}};
+function size(){const m=$('map'),W=m.clientWidth,H=m.clientHeight;if(!W||!H)return;T=Math.round(Math.max(H<500?48:58,Math.min(96,Math.min(W,H)/8)));const w=$('world').style;w.setProperty('--t',T+'px');w.width=MW*T+'px';w.height=MH*T+'px';place(hx,hy)}
+addEventListener('resize',size);new ResizeObserver(size).observe($('map'));addEventListener('orientationchange',()=>{scrollTo(0,0);setTimeout(size,300)}); // the iPad reports its new size late when it turns
+function show(){['shop','gar','over'].forEach(i=>$(i).hidden=true);$('hud').hidden=$('mini').hidden=false;hero();items();hud();mini();size()}
+
+/* ---------- driving ---------- */
+const step=(x,y,ms,hop)=>new Promise(done=>{const a=hx,b=hy,t0=performance.now();if(calm)ms=Math.min(ms,60);const f=now=>{const t=Math.max(0,Math.min(1,(now-t0)/ms));place(a+(x-a)*t,b+(y-b)*t,hop*Math.sin(t*Math.PI));t<1?requestAnimationFrame(f):(place(x,y),done())};requestAnimationFrame(f)});
+const flat=()=>say('Battery empty! Solve 5 to power up.','Recharge',charge);
+async function go(tx,ty){
+ const sg=SIGNS.find(q=>q[0]===tx&&q[1]===ty);go.sign=sg;if(sg){tx=sg[2];ty=sg[3]}
+ if(wall(at(tx,ty))){sfx.oops();return}
+ if(S.bat<=0)return flat();
+ goal=[tx,ty];say('');const g=$('goal');g.hidden=false;g.style.left=`calc(var(--t)*${tx})`;g.style.top=`calc(var(--t)*${ty})`;
+ if(moving)return;moving=true;let stop='',flying=false,n=0;
+ while(goal&&(hx!==goal[0]||hy!==goal[1])){
+  const nx=route(hx,hy,...goal)[0];if(!nx)break;const[x,y]=nx,t=at(x,y),k=id(x,y),here=gone.has(k)?'.':t;
+  if(!ok(x,y)){stop=t;break}
+  if(here==='o'&&has('drill')||here==='i'||here==='j'&&has('magnet')){sfx.crunch();gone.add(k);$('o'+k)?.firstChild.classList.add('gone');await wait(calm?50:260)}
+  else if(here==='j')sfx.crunch();
+  const fly=(here==='~'&&!has('boat'))||(here==='c');if(fly!==flying){hero(fly);flying=fly}
+  if(n++%3===0&&here!=='j')sfx.roll();
+  await step(x,y,has('wheels')?120:!S.eq[0]?200:here==='c'?260:175,here==='o'?.8:here==='m'&&has('springs')?.55:fly?.3:has('springs')?.22:.04);
+  S.bat--;if(!NEED[at(x,y)])safe=[x,y];if(n%6===0||S.bat<8)hud();if(n%4===0)save();mini();
+  if(found(x,y)){stop='!';break}
+  if(S.bat<=0){stop='0';break}}
+ goal=null;moving=false;$('goal').hidden=true;if(flying)hero();hud();save();
+ if(!$('gar').hidden||!$('shop').hidden)return;
+ if(stop==='0')flat();else if(stop&&stop!=='!'){sfx.oops();const can=LOOT.some(l=>NEED[stop].includes(l.k)&&has1(S.got,l));say(RIDDLE[stop]+(can?'':' Look around for a part that can.'),can&&'Workshop',()=>garage())}else if(!stop&&go.sign)say(go.sign[7])}
+function found(x,y){
+ const l=LOOT.find(q=>q.x===x&&q.y===y&&!has1(S.got,q));
+ if(l){S.got[l.a]|=1<<l.i;sfx.win();items();hud();say(`You found a new part: ${l.part.n}! ${l.part.d} Build it now, or any time at the Workshop.`,'Build it',()=>{tab=l.a;job({slot:l.a,id:l.i+1,n:5})});return true}
+ let i=GEM.findIndex(([a,b,u],j)=>a===x&&b===y&&!(S.gems>>j&1)&&(!u||has('radar')));
+ if(i>=0){S.gems|=1<<i;sfx.gem();items();hud();if(S.gems===63){sfx.win();say('That is every gem! Rainbow paint is waiting in the workshop.','Workshop',()=>garage())}else say(`A shiny gem! ${6-bits(S.gems)} more to find for rainbow paint.`);return true}
+ i=BOT.findIndex(([a,b],j)=>a===x&&b===y&&!(S.bots>>j&1));if(i<0)return false;
+ S.bots|=1<<i;sfx.win();items();hud();
+ if(!calm){const e=$('c'+i),[p,q]=CREW[i];e.style.zIndex=5;e.animate([{transform:`translate(${(x-p)*T}px,${(y-q)*T}px)`},{transform:`translate(${(x-p)*T}px,${(y-q-.9)*T}px)`,offset:.35},{transform:'none'}],{duration:2400,easing:'ease-in-out'})} // the rescued robot flies to camp
+ $('hero').firstChild.classList.add('cheer');setTimeout(()=>$('hero').firstChild?.classList.remove('cheer'),1600);
+ const left=8-bits(S.bots);
+ if(left)say(left===7?`You found ${NAMES[i]}! They are flying to Robot camp. 7 more to find! Look for signs and glowing robot parts!`:`You found ${NAMES[i]}! They are flying to Robot camp. ${left} more to find.`,CODES&&'Save code',showCode);
+ else setTimeout(()=>{card(`<h2>You rescued every robot!</h2><div class="row">${NAMES.map((n,j)=>svg(tiny(j),'-40 -80 80 84').replace('<svg','<svg style="width:64px;height:70px"')).join('')}</div><p>They made you a present: gold paint! It is in the workshop.</p>${CODES?codeBox():''}<button class="go" id="k">Keep exploring</button>`);$('k').onclick=()=>{$('over').hidden=true}},1400);
+ return true}
+$('map').addEventListener('click',e=>{if(e.target.closest('#hud button,#say'))return;const r=$('world').getBoundingClientRect();go(Math.floor((e.clientX-r.left)/T),Math.floor((e.clientY-r.top)/T))});
+const hush=()=>{goal=null};
+$('bShop').onclick=()=>{hush();garage()};$('bBat').onclick=()=>{hush();S.bat>=60?say('Battery is full. Go explore!'):charge()};
+
+/* ---------- workshop ---------- */
+let tab=0;
+function garage(msg){
+ hush();save();$('shop').hidden=$('over').hidden=true;$('gar').hidden=false;
+ $('gbot').innerHTML=svg(robot(S));
+ $('paint').innerHTML=COL.map((c,i)=>i===6&&S.bots<255||i===7&&S.gems<63?'':`<button data-i="${i}" class="${i===S.col?'on':''}" style="background:${i===7?'linear-gradient(135deg,#ff4d4d,#ffb020,#3ecf6b,#2f8df5,#a14df0)':c}" aria-label="${CN[i]} paint"></button>`).join('');
+ $('paint').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.col=+b.dataset.i;sfx.key();garage()});
+ $('tabs').innerHTML=SLOTS.map((s,i)=>`<button class="${i===tab?'on':''}${S.got[i]&~S.own[i]?' new':''}" aria-pressed="${i===tab}">${s}</button>`).join('');
+ $('tabs').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{tab=i;sfx.key();garage()});
+ $('gmsg').textContent=msg||(S.eq[tab]?'Swap any parts you own, or build a new one.':S.got[tab]?'You found an upgrade. Build it!':'No upgrades here yet. Look for glowing parts on the ground!');
+ $('opts').innerHTML=P[tab].map((p,i)=>{const own=S.own[tab]>>i&1,on=S.eq[tab]===i+1;if(!(S.got[tab]>>i&1))return `<button class="lock" disabled aria-label="Part not found yet"><span class="pic">${svg(p.p.map(q=>q.replace('~','')).join(''),VB[tab])}</span>???<small>Still out there somewhere</small></button>`;return `<button class="${on?'on':own?'own':''}" aria-pressed="${on}"><span class="pic">${svg(`<g style="--c:${COL[S.col]}">${p.p.map(s=>s.replace('~','')).join('')}</g>`,VB[tab])}</span>${p.n}<small>${p.d}</small><em>${on?'On your robot':own?'Put it on':'Build it'}</em></button>`}).join('');
+ $('opts').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(S.eq[tab]===i+1)return;if(S.own[tab]>>i&1){S.eq[tab]=i+1;sfx.snap();garage()}else job({slot:tab,id:i+1,n:5})})}
+$('gGo').onclick=async()=>{while(moving)await wait(30);if(!ok(hx,hy)){hx=safe[0];hy=safe[1]}show();say('')};
+$('gCode').onclick=()=>showCode();
+
+/* ---------- cards ---------- */
+const card=h=>{$('over').hidden=false;$('card').innerHTML=h;$('card').className='';void $('card').offsetWidth;$('card').className='pop'};
+const codeBox=()=>`<p>Your robot memory code. Write it down!</p><div class="code">${encode().map(w=>`<span>${w.toUpperCase()}</span>`).join('')}</div>`;
+function title(){
+ $('say').hidden=$('hud').hidden=$('mini').hidden=true;const d=load();
+ card(`<h1>Robot rescue workshop</h1>${svg(robot(d?d.S:{col:2,eq:[1,3,4,1]})).replace('<svg','<svg style="height:min(34vh,280px);overflow:visible"')}<p>${d?`Welcome back! You have found ${bits(d.S.bots)} of 8 robots.`:'Eight tiny robots are lost in the wild. Drive out, find new parts, and build upgrades to reach the tricky spots!'}</p><div class="row">${d?'<button class="go" id="r">Keep going</button><button id="k">New game</button>':'<button class="go" id="k">Start driving</button>'}${CODES?'<button id="c">I have a code</button>':''}</div>`);
+ const fromScratch=()=>{S=fresh();begin();save()};
+ if(d)$('r').onclick=()=>{S=d.S;gone=new Set(d.gone);safe=d.safe;begin2();say('Welcome back! Tap anywhere to drive.')};
+ $('k').onclick=d?()=>{card(`<h2>Start all over?</h2>${svg(robot(d.S)).replace('<svg','<svg style="height:min(30vh,220px);overflow:visible"')}<p>Your robot and everything you found will be gone.</p><div class="row"><button class="go" id="no">Keep my robot</button><button id="yes">Start over</button></div>`);$('no').onclick=title;$('yes').onclick=fromScratch}:fromScratch;
+ if(CODES)$('c').onclick=()=>enter()}
+function begin(){S.on=1;gone=new Set();safe=[...HOME];hx=12;hy=8;tab=0;show();say(S.bots?'':'Eight tiny robots are lost, and one is very close! Tap anywhere to drive.')}
+function showCode(){
+ hush();const f=practice().map(i=>PAIRS[i].join(' × '));
+ card(`<h2>Save your robot</h2>${S.own.some(Boolean)?codeBox():'<p>Build a part first, then you can save.</p>'}<button class="go" id="k">Keep playing</button><button class="link" id="g">For grown-ups</button><p id="gt" hidden></p>`);
+ $('k').onclick=()=>{$('over').hidden=true};
+ $('g').onclick=()=>{$('gt').hidden=!$('gt').hidden;$('gt').textContent=(f.length?'Getting extra practice right now: '+f.join(', ')+'.':'No facts have stood out yet. Play a few builds first.')+' The newest code keeps the latest progress.'}}
+function enter(ws=[],msg=''){
+ card(`<h2>Type your code words</h2><div class="code">${[0,1,2,3,4,5].map(i=>ws[i]?`<span>${ws[i].toUpperCase()}</span>`:'<span class="slot"></span>').join('')}</div><p id="m" aria-live="polite">${msg||`Type the start of word ${ws.length+1}, then tap it.`}</p><input id="w" aria-label="Code word" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><div class="row sug" id="s"></div><div class="row"><button class="link" id="u" ${ws.length?'':'hidden'}>Undo last word</button><button class="link" id="b">Back</button></div>`);
+ const i=$('w');i.focus();
+ const use=w=>{sfx.snap();ws=[...ws,w];if(ws.length<LEN)return enter(ws);const s=decode(ws);if(!s){sfx.oops();return enter([],'Hmm, that code did not match. Check each word and try again.')}S=s;$('hud').hidden=false;sfx.win();begin()};
+ i.oninput=()=>{const v=i.value.trim().toLowerCase(),m=v?WORDS.filter(w=>w.startsWith(v)):[];if(/\s$/.test(i.value)&&WORDS.includes(v))return use(v);
+  $('s').innerHTML=m.slice(0,6).map(w=>`<button>${w.toUpperCase()}</button>`).join('');$('m').textContent=v&&!m.length?'No code word starts that way. Check the spelling.':m.length>6?'Keep typing…':`Type the start of word ${ws.length+1}, then tap it.`;
+  $('s').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>use(m[j]))};
+ i.onkeydown=e=>{if(e.key==='Enter'){const v=i.value.trim().toLowerCase(),m=WORDS.filter(w=>w.startsWith(v));if(v&&(WORDS.includes(v)||m.length===1))use(WORDS.includes(v)?v:m[0])}};
+ $('u').onclick=()=>enter(ws.slice(0,-1));$('b').onclick=title}
+
+$('bCode').onclick=showCode;$('bCode').hidden=$('gCode').hidden=!CODES;
+$('bSound').onclick=()=>{sound=!sound;$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)};
+
+/* ---------- solving facts: building a part, or charging the battery ---------- */
+let J;
+function job(o){J={...o,done:0,q:pick(o.n),val:'',tries:0,lock:false};$('over').hidden=$('gar').hidden=true;$('shop').hidden=false;$('ask').style.visibility='';$('bSnap').textContent=o.charge?'Power up':'Snap it on';ask();draw()}
+const charge=()=>job({charge:true,n:5,from:S.bat});
+const draw=last=>{$('bench').innerHTML=J.charge?svg(robot(S)+box(330,90,40,18,G)+`<rect x="300" y="104" width="100" height="226" rx="16" fill="${K}"/>`+[0,1,2,3,4].map(i=>`<rect class="${i===last?'snap':''}" x="312" y="${282-i*42}" width="76" height="34" rx="7" fill="${i<J.done?'#3ddc6b':'#46507a'}"/>`).join(''),'-10 -20 430 362'):svg(robot({...S,work:{slot:J.slot,id:J.id,done:J.done},last}))};
+function ask(){
+ const[a,b]=J.q[J.done];J.val='';J.tries=0;J.lock=false;J.t0=performance.now();J.first=null;
+ $('qt').textContent=`${a} × ${b} =`;$('ans').textContent='';$('tip').textContent='';$('ans').classList.remove('bad');
+ $('prog').innerHTML=J.q.map((_,i)=>`<i class="${i<J.done?'on':''}"></i>`).join('')}
+document.addEventListener('visibilitychange',()=>{if(J)J.t0=null});
+function type(d){if(!J||J.lock)return;if(J.first==null&&J.t0!=null)J.first=performance.now()-J.t0;if(J.val.length<3){J.val+=d;$('ans').classList.remove('bad');$('tip').textContent='';$('ans').textContent=J.val;sfx.key()}}
+const del=()=>{if(J&&!J.lock){J.val=J.val.slice(0,-1);$('ans').classList.remove('bad');$('ans').textContent=J.val}};
+async function snap(){
+ if(!J||J.lock||!J.val)return;const f=J.q[J.done],[a,b]=f;
+ if(+J.val!==a*b){J.tries++;sfx.oops();const el=$('ans');el.classList.remove('no');void el.offsetWidth;el.classList.add('no','bad');J.val='';$('tip').textContent='Not quite. Try again!';return} // the wrong answer stays, in red, until he types
+ J.lock=true;const miss=J.tries>0;grade(f,J.t0==null?null:J.first,miss);
+ if(miss){const at=J.done+3;if(at<J.n&&!J.q.slice(J.done+1).some(p=>key(...p)===key(...f))){ // bring it back a few turns later, in place of an easy one
+   J.q[at]=[b,a]}}
+ J.done++;save();sfx.snap();draw(J.done-1);$('prog').children[J.done-1].className='on';$('tip').textContent=J.charge?'Zap!':'Snap!';
+ const job=J;await wait(650);if(J!==job)return;
+
+ if(J.done<J.n)return ask();
+ const{slot,id:pid}=job;J=null;sfx.win();$('ask').style.visibility='hidden';
+ if(job.charge)S.bat=60;else{S.own[slot]|=1<<pid-1;S.eq[slot]=pid}
+ $('bench').innerHTML=svg(robot(S));$('bench').firstChild.classList.add('cheer');await wait(calm?300:1200);
+ if(job.charge){save();show();say('All powered up!');return}
+ const nm=P[slot][pid-1].n;garage(`${nm} ready! Come back to the Workshop any time to swap parts.`)}
+$('keys').innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button>${d}</button>`).join('')+'<button id="bDel" aria-label="Delete"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M16 3H42a4 4 0 0 1 4 4V29a4 4 0 0 1-4 4H16L3 18Z" fill="#e5322d"/><path d="M22 11L36 25M36 11L22 25" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></button>';
+$('keys').querySelectorAll('button:not(#bDel)').forEach((b,d)=>b.onclick=()=>type(''+d));
+$('bDel').onclick=del;$('bSnap').onclick=snap;
+addEventListener('keydown',e=>{if(!J||$('shop').hidden||!$('over').hidden)return;if(/^[0-9]$/.test(e.key))type(e.key);else if(e.key==='Backspace')del();else if(e.key==='Enter'){e.preventDefault();snap()}});
+
+
+const DIR={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+addEventListener('keydown',e=>{const d=DIR[e.key];if(d&&$('shop').hidden&&$('gar').hidden&&$('over').hidden&&!moving){e.preventDefault();go(hx+d[0],hy+d[1])}});
+
+/* ---------- start ---------- */
+ground();
+const start=d=>{S=d?.S?.got?d.S:fresh();if(d?.S?.on&&d.S.got){gone=new Set(d.gone);safe=d.safe;begin2()}else{show();title()}window.claude?.hot?.snapshot?.(()=>({S,gone:[...gone],safe}))};
+const begin2=()=>{hx=safe[0];hy=safe[1];show()};
+window.game={LOOT,SIGNS,get S(){return S},set S(v){S=v},get J(){return J},get at(){return[hx,hy]},get moving(){return moving},encode,decode,WORDS,PAIRS,practice,fresh,begin,show,garage,M,BOT,GEM,NEED,P,ok,wall,go}; // handy for testing
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body></html>
